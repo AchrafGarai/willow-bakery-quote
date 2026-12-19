@@ -1,12 +1,42 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { Controller, type Control } from "react-hook-form";
+import { Check } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
+import { Field, FieldContent, FieldDescription, FieldError, FieldLabel, FieldLegend, FieldSet, FieldTitle } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Switch } from "@/components/ui/switch";
-import type { QuestionDef } from "@/lib/data";
+import { cn } from "@/lib/utils";
+import type { Option, QuestionDef } from "@/lib/data";
+
+function ChoiceCard({ id, o, children }: { id: string; o: Option; children: ReactNode }) {
+  return (
+    <FieldLabel htmlFor={id} className="bg-card">
+      <Field orientation="horizontal">
+        <FieldContent>
+          <FieldTitle>{o.label}</FieldTitle>
+          {o.features && (
+            <p className="font-heading text-2xl">
+              {o.meta}<span className="text-muted-foreground text-sm font-sans"> /mo</span>
+            </p>
+          )}
+          {o.description && <FieldDescription>{o.description}</FieldDescription>}
+          {o.features && (
+            <ul className="mt-2 space-y-1 text-sm">
+              {o.features.map((f) => (
+                <li key={f} className="flex gap-1.5"><Check className="text-primary size-4 shrink-0" />{f}</li>
+              ))}
+            </ul>
+          )}
+        </FieldContent>
+        {o.meta && !o.features && <span className="text-sm font-medium whitespace-nowrap">{o.meta}</span>}
+        {children}
+      </Field>
+    </FieldLabel>
+  );
+}
 
 export function Question({ q, control }: { q: QuestionDef; control: Control }) {
   return (
@@ -14,46 +44,75 @@ export function Question({ q, control }: { q: QuestionDef; control: Control }) {
       name={q.name}
       control={control}
       render={({ field, fieldState }) => {
-        const toggle = q.type === "switch" || q.type === "checkbox";
-        const Toggle = q.type === "switch" ? Switch : Checkbox;
+        const span = q.wide && "sm:col-span-2";
+        const error = <FieldError errors={[fieldState.error]} />;
+
+        if (q.type === "radio" || q.type === "checkboxes") {
+          const cols = q.options!.some((o) => o.features) ? "sm:grid-cols-3" : "sm:grid-cols-2";
+          const cards = q.options!.map((o) => {
+            const id = `${q.name}-${o.value}`;
+            const on = q.type === "radio" ? field.value === o.value : field.value.includes(o.value);
+            const toggle = (checked: boolean) =>
+              field.onChange(checked ? [...field.value, o.value] : field.value.filter((v: string) => v !== o.value));
+            return (
+              <ChoiceCard key={o.value} id={id} o={o}>
+                {q.type === "radio" ? (
+                  <RadioGroupItem id={id} value={o.value} />
+                ) : (
+                  <Checkbox id={id} checked={on} onCheckedChange={toggle} />
+                )}
+              </ChoiceCard>
+            );
+          });
+          return (
+            <FieldSet className={cn(span)} data-invalid={fieldState.invalid}>
+              <FieldLegend>{q.label}</FieldLegend>
+              {q.description && <FieldDescription>{q.description}</FieldDescription>}
+              {q.type === "radio" ? (
+                <RadioGroup value={field.value} onValueChange={field.onChange} className={cn("grid gap-3", cols)}>
+                  {cards}
+                </RadioGroup>
+              ) : (
+                <div className={cn("grid gap-3", cols)}>{cards}</div>
+              )}
+              {error}
+            </FieldSet>
+          );
+        }
+
+        if (q.type === "switch") {
+          return (
+            <div className={cn(span)}>
+              <ChoiceCard id={q.name} o={{ value: q.name, label: q.label, description: q.description }}>
+                <Switch id={q.name} checked={field.value} onCheckedChange={field.onChange} />
+              </ChoiceCard>
+            </div>
+          );
+        }
+
+        if (q.type === "checkbox") {
+          return (
+            <Field orientation="horizontal" className={cn(span)} data-invalid={fieldState.invalid}>
+              <Checkbox id={q.name} checked={field.value} onCheckedChange={field.onChange} />
+              <FieldLabel htmlFor={q.name} className="font-normal">{q.label}</FieldLabel>
+            </Field>
+          );
+        }
+
         return (
-          <Field orientation={toggle ? "horizontal" : "vertical"} data-invalid={fieldState.invalid}>
-            {toggle && <Toggle id={q.name} checked={field.value} onCheckedChange={field.onChange} />}
+          <Field className={cn(span)} data-invalid={fieldState.invalid}>
             <FieldLabel htmlFor={q.name}>{q.label}</FieldLabel>
-            {q.type === "radio" && (
-              <RadioGroup value={field.value} onValueChange={field.onChange}>
-                {q.options!.map((o) => (
-                  <Field key={o.value} orientation="horizontal">
-                    <RadioGroupItem id={o.value} value={o.value} />
-                    <FieldLabel htmlFor={o.value}>{o.label}</FieldLabel>
-                    {o.description && <FieldDescription>{o.description}</FieldDescription>}
-                  </Field>
-                ))}
-              </RadioGroup>
-            )}
-            {q.type === "checkboxes" &&
-              q.options!.map((o) => (
-                <Field key={o.value} orientation="horizontal">
-                  <Checkbox
-                    id={o.value}
-                    checked={field.value.includes(o.value)}
-                    onCheckedChange={(on) =>
-                      field.onChange(on ? [...field.value, o.value] : field.value.filter((v: string) => v !== o.value))
-                    }
-                  />
-                  <FieldLabel htmlFor={o.value}>{o.label}</FieldLabel>
-                </Field>
-              ))}
-            {["text", "email", "number", "date"].includes(q.type) && (
-              <Input
-                id={q.name}
-                type={q.type}
-                {...field}
-                value={Number.isNaN(field.value) ? "" : field.value}
-                onChange={(e) => field.onChange(q.type === "number" ? e.target.valueAsNumber : e.target.value)}
-              />
-            )}
-            <FieldError errors={[fieldState.error]} />
+            <Input
+              id={q.name}
+              type={q.type}
+              className="bg-card"
+              {...field}
+              value={Number.isNaN(field.value) ? "" : field.value}
+              onChange={(e) => field.onChange(q.type === "number" ? e.target.valueAsNumber : e.target.value)}
+              aria-invalid={fieldState.invalid}
+            />
+            {q.description && <FieldDescription>{q.description}</FieldDescription>}
+            {error}
           </Field>
         );
       }}
