@@ -228,10 +228,10 @@ export default function Home() {
         </div>
       </header>
 
-      <div className="rails flow pt-12 pb-10 sm:pt-20">
+      <div className="rails flow pt-12 pb-28 sm:pt-20 lg:pb-10">
         <StepList groups={groups} current={id} />
         <div className="rail-divider">
-        <main key={id} className="rule-top rule-bottom">
+        <main key={id}>
           <div className="panel relative">
             <div className="panel-head pr-28" data-step={id}>
               <h1 ref={heading} tabIndex={-1} className="panel-title rise outline-none" style={{ "--i": 1 } as CSSProperties}>

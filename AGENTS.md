@@ -8,6 +8,10 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
+## Design work
+
+For visual/UI design changes (theme, layout, typography, colour, polish), use the `design` agent in `.opencode/agents/design.md` — it runs the best available design model (`google/gemini-helium#high`). This project's default model is set to `google/gemini-helium` in `opencode.json`, and generated design images default to `google/gemini-nano-banana-3#high`.
+
 <!-- BEGIN:nextjs-agent-upgrade -->
 
 ## Next.js upgrade reminders
