@@ -5,7 +5,13 @@ import { useForm, type Control } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { defineStepper } from "@stepperize/react";
 import { z } from "zod";
-import { ArrowLeft, ArrowRight, LoaderCircle } from "lucide-react";
+import { ArrowLeft, ArrowRight, BadgeCheck, CreditCard, FileCheck, ListChecks, LoaderCircle, ReceiptText, ShieldCheck, Store, Users, type LucideIcon } from "lucide-react";
+
+/* One small white icon per step, sitting in the header glow. */
+const STEP_ICONS: Record<string, LucideIcon> = {
+  activity: Store, business: Store, premises: Users, cover: ShieldCheck, check: ListChecks,
+  quote: ReceiptText, accept: FileCheck, pay: CreditCard, done: BadgeCheck,
+};
 import { Accented, BusyPanel, Halftone, Notice, Rows, StepList } from "@/components/bits";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -232,7 +238,7 @@ export default function Home() {
                 <Accented text={title} />
               </h1>
               {stepper.current.description && <p className="lede rise mt-2" style={{ "--i": 2 } as CSSProperties}>{stepper.current.description}</p>}
-              <Halftone size={72} className="absolute top-5 right-5" />
+              {(() => { const Icon = STEP_ICONS[id]; return Icon ? <Icon className="head-icon" aria-hidden /> : null; })()}
             </div>
 
             <div className="panel-sheet rise space-y-8" style={{ "--i": 3 } as CSSProperties}>

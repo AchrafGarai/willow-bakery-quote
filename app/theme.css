@@ -122,6 +122,46 @@
   --lede-size: 15px;
   --radius-choice: 18px;
 
+  /* Glow-card iteration: neutral greys for every control, colour only as a
+     soft glow cropped inside cards, clean grotesk type, round white cards. */
+  --corgi-orange: #2c2c2e;            /* primary button: graphite, white text 13:1 */
+  --corgi-orange-hover: #3a3a3c;
+  --corgi-orange-active: #1c1c1e;
+  --corgi-orange-edge: #1c1c1e;
+  --corgi-orange-text: #2c2c2e;
+  --corgi-orange-wash: #f1f0ee;
+  --brand-bright: #b8b8bc;
+  --on-brand: #fff;
+  --corgi-ink: #141414;
+  --corgi-gray-600: #6e6e73;
+  --corgi-gray-500: #a1a1a6;
+  --corgi-line: rgb(0 0 0 / 0.07);
+  --corgi-canvas: #f3f1ee;
+  --page: #f9f8f6;
+  --radius-card: 32px;
+  --radius-field: 14px;
+  --radius-choice: 20px;
+  --shadow-panel: 0 1px 2px rgb(0 0 0 / 0.03), 0 24px 60px -32px rgb(0 0 0 / 0.14);
+  --shadow-sheet: 0 1px 2px rgb(0 0 0 / 0.04), 0 10px 30px -18px rgb(0 0 0 / 0.14);
+  --head-height: 170px;
+  --title-size: 30px;
+  /* glows: one warm default, a few sibling hues per step */
+  --glow-core: #ff9f3a;
+  --glow-mid: #ffd27a;
+  --glow-coral-core: #ff7a6b;
+  --glow-coral-mid: #ffc4a8;
+  --glow-mint-core: #3fcf9a;
+  --glow-mint-mid: #b9efcf;
+  --glow-lilac-core: #8f8cff;
+  --glow-lilac-mid: #cfd2ff;
+  --glow:
+    radial-gradient(46% 85% at 80% 108%, var(--glow-core) 0%, color-mix(in srgb, var(--glow-core) 55%, var(--glow-mid)) 30%, var(--glow-mid) 55%, color-mix(in srgb, var(--glow-mid) 25%, transparent) 78%, transparent 92%),
+    var(--corgi-canvas);
+  --highlight: #fff;
+  --highlight-swirl: radial-gradient(40% 70% at 82% 100%, var(--glow-core), color-mix(in srgb, var(--glow-mid) 70%, transparent) 50%, transparent 75%);
+  --highlight-scrim: none;
+  --highlight-ink: var(--corgi-ink);
+
   /* shadcn roles → Corgi */
   --background: var(--page);
   --foreground: var(--corgi-ink);
@@ -163,11 +203,11 @@
 }
 
 @theme inline {
-  --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter-tight), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
   --font-heading: var(--font-sans);
-  --font-serif: var(--font-plex-serif), Georgia, serif;
-  --font-dot: var(--font-plex-sans);
+  --font-serif: var(--font-sans);
+  --font-dot: var(--font-inter-tight);
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -240,25 +280,25 @@
 
 /* Nothing-style dot-matrix figures (prices, references). */
 @utility display {
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
   font-size: var(--h1-font-size);
   line-height: 1;
-  font-weight: 400;
+  font-weight: 500;
   letter-spacing: var(--h1-tracking);
   color: var(--corgi-ink);
   text-wrap: balance;
 }
 @utility panel-title {
   font-size: var(--title-size, var(--panel-title-size));
-  line-height: 1.1;
-  font-weight: 400;
-  letter-spacing: var(--h2-tracking);
+  line-height: 1.05;
+  font-weight: 500;
+  letter-spacing: -0.035em;
   color: var(--corgi-ink);
   text-wrap: balance;
 }
 /* The *starred* words: Apple-style two-tone heading, second tone grey. */
 /* Highlighted words: IBM Plex Serif italic against Plex Sans. */
-@utility serif-accent { font-family: var(--font-serif); font-style: italic; font-weight: 400; color: var(--corgi-gray-500); }
+@utility serif-accent { font-style: normal; color: var(--corgi-gray-500); }
 @utility lede {
   font-size: var(--lede-size, var(--body-large-font-size));
   line-height: 1.3;
@@ -383,37 +423,40 @@
   background: var(--corgi-canvas);
   box-shadow: var(--shadow-panel);
 }
-/* Step header: compact title block bottom-left, the step's illustration
-   coming in from the right and fading out before it reaches the copy. */
+/* Step header: a soft colour glow rising from the bottom-right, cropped by
+   the white sheet below it, with the step's small white icon sitting in it. */
 @utility panel-head {
   position: relative;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
   min-height: var(--head-height, 120px);
-  padding: 24px var(--gutter);
-  border-bottom: 1px solid var(--corgi-line);
-  & > :not(.absolute) { position: relative; z-index: 1; max-width: 60%; }
+  padding: 24px var(--gutter) 28px;
+  & > :not(.absolute) { position: relative; z-index: 1; max-width: 62%; }
   & .halftone { display: var(--head-halftone, block); }
   &::before {
     content: "";
     position: absolute;
-    inset: 0;
-    background: var(--art, none) right -12px top 38% / auto 150% no-repeat;
-    mix-blend-mode: multiply;   /* the art's white paper drops out on the grey panel */
-    -webkit-mask-image: linear-gradient(to left, #000 25%, rgb(0 0 0 / 0.6) 45%, transparent 70%);
-    mask-image: linear-gradient(to left, #000 25%, rgb(0 0 0 / 0.6) 45%, transparent 70%);
+    inset: -24px;
+    background: var(--glow);
+    filter: blur(16px);
     pointer-events: none;
   }
-  /* narrow screens: the art sits behind the copy, so it steps back */
-  @media (width < 40rem) {
-    &::before { opacity: 0.28; background-size: auto 115%; }
+  & .head-icon {
+    position: absolute;
+    right: 16%;
+    bottom: 34px;
+    z-index: 1;
+    width: 44px;
+    height: 44px;
+    color: #fff;
+    stroke-width: 2.6;
+    filter: drop-shadow(0 2px 6px rgb(0 0 0 / 0.08));
   }
-  &[data-step="activity"], &[data-step="business"] { --art: url(/art/shop.jpg); }
-  &[data-step="premises"] { --art: url(/art/premises.jpg); }
-  &[data-step="cover"] { --art: url(/art/cover.jpg); }
-  &[data-step="check"], &[data-step="quote"], &[data-step="accept"] { --art: url(/art/quote.jpg); }
-  &[data-step="pay"], &[data-step="done"] { --art: url(/art/done.jpg); }
+  @media (width < 40rem) { & .head-icon { right: 10%; width: 36px; height: 36px; } }
+  &[data-step="premises"] { --glow-core: var(--glow-coral-core); --glow-mid: var(--glow-coral-mid); }
+  &[data-step="cover"] { --glow-core: var(--glow-mint-core); --glow-mid: var(--glow-mint-mid); }
+  &[data-step="check"], &[data-step="quote"], &[data-step="accept"] { --glow-core: var(--glow-lilac-core); --glow-mid: var(--glow-lilac-mid); }
 }
 @utility panel-sheet {
   /* each block of content gets a hairline above it */
@@ -421,7 +464,7 @@
     border-top: 1px solid var(--corgi-line);
     padding-top: 24px;
   }
-  background: #f7f7f7;
+  background: var(--corgi-surface);
   border-radius: var(--radius-card);
   corner-shape: var(--corner-shape);
   box-shadow: var(--shadow-sheet);
@@ -450,7 +493,8 @@
   border-radius: 32px;
   corner-shape: var(--corner-shape);
   background: var(--highlight);
-  color: #fff;
+  color: var(--highlight-ink, #fff);
+  box-shadow: var(--shadow-sheet);
   & > * { position: relative; z-index: 1; }
   &::before {
     content: "";
@@ -468,9 +512,8 @@
     background: var(--highlight-scrim);
     pointer-events: none;
   }
-  & .eyebrow, & .display, & .lede, & .panel-title { color: #fff; }
-  text-shadow: 0 1px 10px rgb(0 0 0 / 0.12);
-  & .eyebrow { color: rgb(255 255 255 / 0.88); }
+  & .eyebrow, & .display, & .lede, & .panel-title { color: var(--highlight-ink, #fff); }
+  & .eyebrow { color: var(--corgi-gray-600); }
 }
 /* Dark section, as in "Our Unique Advantage". */
 @utility surface-dark {
