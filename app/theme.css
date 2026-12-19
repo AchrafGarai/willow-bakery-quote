@@ -78,24 +78,28 @@
 
   /* Apple × Nothing iteration: grey cards on grey, ink actions, dot-matrix
      numbers, lime tags, one gradient for the key figure. Overrides above. */
-  --corgi-orange: #111;
-  --corgi-orange-hover: #2b2b2b;
-  --corgi-orange-active: #333;
-  --corgi-orange-edge: #000;
-  --corgi-orange-text: #111;
-  --corgi-orange-wash: #dcdcdc;
+  --corgi-orange: #58cc02;           /* signature green */
+  --corgi-orange-hover: #61d90a;
+  --corgi-orange-active: #4fb802;
+  --corgi-orange-edge: #58a700;      /* the pressable edge under green */
+  --corgi-orange-text: #2b7300;      /* green for text and links, 5.6:1 on white */
+  --corgi-orange-wash: #dff7c9;
+  --on-brand: #0f2a00;               /* text and icons on green */
   --corgi-ink: #111;
   --corgi-gray-600: #6e6e73;
   --corgi-gray-500: #8a8a8e;
   --corgi-line: rgb(0 0 0 / 0.07);
   --corgi-canvas: #efefef;           /* grey card */
   --page: #e5e5e5;                   /* behind the cards */
-  --lime: #dcf20f;
-  --highlight: linear-gradient(170deg, #d9c8f2 0%, #f6c94a 45%, #f5a64a 100%);
+  --lime: #d7f7b8;
+  /* Key card: deep greens under the text (white text ≥ 6:1), a brighter glow
+     drifting along the bottom-right, away from the copy. */
+  --highlight: linear-gradient(135deg, #154a00 0%, #1f6300 50%, #2b7a00 100%);
+  --highlight-glow: radial-gradient(55% 70% at 50% 100%, rgb(120 220 30 / 0.75) 0%, rgb(88 204 2 / 0.35) 45%, transparent 75%);
   --radius-control: 999px;
   --radius-field: 14px;
   --radius-card: 40px;
-  --pressable-depth: 0px;
+  --pressable-depth: 3px;
   --shadow-panel: none;
   --shadow-sheet: none;
   --halftone-cell: 4px;
@@ -303,7 +307,7 @@
   border-radius: var(--radius-control);
   corner-shape: var(--corner-shape);
   background: var(--face);
-  color: #fff;
+  color: var(--on-brand);
   font-size: var(--btn-font-size);
   line-height: 1.2;
   font-weight: 500;
@@ -360,15 +364,20 @@
   background: var(--corgi-canvas);
   box-shadow: var(--shadow-panel);
 }
-@utility panel-head { position: relative; min-height: 120px; padding: 24px var(--gutter); }
+@utility panel-head { position: relative; min-height: 120px; padding: 24px var(--gutter); border-bottom: 1px solid var(--corgi-line); }
 @utility panel-sheet {
+  /* each block of content gets a hairline above it */
+  & section + section, & .highlight + section, & .notice + section {
+    border-top: 1px solid var(--corgi-line);
+    padding-top: 24px;
+  }
   background: #f7f7f7;
   border-radius: var(--radius-card);
   corner-shape: var(--corner-shape);
   box-shadow: var(--shadow-sheet);
   padding: 24px var(--gutter);
 }
-@utility panel-tray { padding: 20px var(--gutter) 20px; }
+@utility panel-tray { padding: 20px var(--gutter) 20px; border-top: 1px solid var(--corgi-line); }
 
 /* Corgi's content card: white, hairline border, soft glow. */
 @utility card {
@@ -392,8 +401,17 @@
   corner-shape: var(--corner-shape);
   background: var(--highlight);
   color: #fff;
+  & > * { position: relative; }
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0 -30% -10% 20%;
+    background: var(--highlight-glow);
+    animation: highlight-drift 8s ease-in-out infinite alternate;
+    pointer-events: none;
+  }
   & .eyebrow, & .display, & .lede, & .panel-title { color: #fff; }
-  & .eyebrow { opacity: 0.85; }
+  & .eyebrow { color: rgb(255 255 255 / 0.88); }
 }
 /* Dark section, as in "Our Unique Advantage". */
 @utility surface-dark {
@@ -409,6 +427,7 @@
   border-radius: 999px;
   border-color: transparent;
   background: var(--lime);
+  color: var(--on-brand);
   font-size: var(--small-font-size);
   line-height: 16px;
   font-weight: 500;
@@ -451,7 +470,7 @@
   border: 1px solid var(--corgi-line-strong);
   border-radius: 6px;
   background: var(--corgi-surface);
-  color: #fff;
+  color: var(--on-brand);
   transition: background-color 0.15s, border-color 0.15s;
   &[data-checked] { background: var(--corgi-orange); border-color: var(--corgi-orange); }
   &:focus-visible { outline: none; box-shadow: var(--focus-ring); }
@@ -476,8 +495,9 @@
   &:hover { background: #fcfcfc; }
   &:active { transform: translateY(var(--pressable-depth)); box-shadow: 0 0 0 0 var(--edge); }
   &:has([role="radio"][data-checked], [role="checkbox"][data-checked]) {
-    border-color: var(--corgi-ink);
-    box-shadow: inset 0 0 0 0.5px var(--corgi-ink);
+    border-color: var(--corgi-orange);
+    background: color-mix(in srgb, var(--corgi-orange) 6%, white);
+    box-shadow: inset 0 0 0 0.5px var(--corgi-orange), 0 var(--pressable-depth) 0 0 var(--corgi-orange-edge);
   }
   &:has(:focus-visible) { outline: 2px solid var(--corgi-orange); outline-offset: 2px; }
 }
@@ -575,7 +595,7 @@
   [data-state="done"] > & {
     border-color: var(--corgi-orange);
     background: var(--corgi-orange);
-    color: #fff;
+    color: var(--on-brand);
   }
 }
 /* Divider between the step list and the panel, part of the rails. */
@@ -741,6 +761,7 @@
 }
 
 @keyframes rise { from { opacity: 0; transform: translateY(12px); filter: blur(3px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes highlight-drift { from { transform: translateX(-25%) scale(0.95); } to { transform: translateX(15%) scale(1.1); } }
 @keyframes mist-drift { from { transform: translateX(-2%); } to { transform: translateX(2%); } }
 @keyframes halftone-orbit { from { transform: translate(-8%, 4%) scale(1.04); } to { transform: translate(8%, -4%) scale(1.04); } }
 
