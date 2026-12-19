@@ -156,11 +156,11 @@
 }
 
 @theme inline {
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
   --font-heading: var(--font-sans);
-  --font-serif: var(--font-instrument-serif), Georgia, serif;
-  --font-dot: var(--font-doto);
+  --font-serif: var(--font-plex-serif), Georgia, serif;
+  --font-dot: var(--font-plex-sans);
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -233,10 +233,10 @@
 
 /* Nothing-style dot-matrix figures (prices, references). */
 @utility display {
-  font-family: var(--font-dot), var(--font-mono);
+  font-family: var(--font-serif);
   font-size: var(--h1-font-size);
   line-height: 1;
-  font-weight: 700;
+  font-weight: 400;
   letter-spacing: var(--h1-tracking);
   color: var(--corgi-ink);
   text-wrap: balance;
@@ -250,7 +250,8 @@
   text-wrap: balance;
 }
 /* The *starred* words: Apple-style two-tone heading, second tone grey. */
-@utility serif-accent { color: var(--corgi-gray-500); }
+/* Highlighted words: IBM Plex Serif italic against Plex Sans. */
+@utility serif-accent { font-family: var(--font-serif); font-style: italic; font-weight: 400; color: var(--corgi-gray-500); }
 @utility lede {
   font-size: var(--body-large-font-size);
   line-height: 1.2;

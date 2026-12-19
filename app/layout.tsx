@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
-import { Doto, Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
+import { Geist_Mono, IBM_Plex_Sans, IBM_Plex_Serif } from "next/font/google";
 import "./globals.css";
 
-const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
+const sans = IBM_Plex_Sans({ variable: "--font-plex-sans", weight: ["400", "500", "600"], subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
-const dot = Doto({ variable: "--font-doto", weight: "700", subsets: ["latin"] });
-const serif = Instrument_Serif({ variable: "--font-instrument-serif", weight: "400", style: "italic", subsets: ["latin"] });
+const serif = IBM_Plex_Serif({ variable: "--font-plex-serif", weight: ["400", "500"], style: ["normal", "italic"], subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "Willow Bakery · Business insurance",
@@ -14,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} ${serif.variable} ${dot.variable} h-full`}>
+    <html lang="en" className={`${sans.variable} ${geistMono.variable} ${serif.variable} h-full`}>
       <body className="relative min-h-full">{children}</body>
     </html>
   );
