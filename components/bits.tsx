@@ -84,7 +84,7 @@ export function BusyPanel({ title, stages }: { title: string; stages: string[] }
 
 export function PriceCard({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="well px-6 py-7 sm:px-8">
+    <div className="highlight px-6 py-7 sm:px-8">
       <p className="eyebrow">{label}</p>
       {children}
     </div>
