@@ -78,14 +78,15 @@
 
   /* Apple × Nothing iteration: grey cards on grey, ink actions, dot-matrix
      numbers, lime tags, one gradient for the key figure. Overrides above. */
-  /* Signature green, deep enough that white text passes AA (4.7:1). */
-  --corgi-orange: #348600;
-  --corgi-orange-hover: #2e7800;
-  --corgi-orange-active: #296c00;
-  --corgi-orange-edge: #245f00;      /* the pressable edge under green */
-  --corgi-orange-text: #2b7300;      /* green for text and links, 5.6:1 on white */
-  --corgi-orange-wash: #dff7c9;
-  --brand-bright: #58cc02;           /* decorative only: glows, dots */
+  /* Signature green, leaning blue (emerald). As light as it can go while
+     white text still passes AA (4.6:1). */
+  --corgi-orange: #0a8a5f;
+  --corgi-orange-hover: #097a54;
+  --corgi-orange-active: #086d4b;
+  --corgi-orange-edge: #086d4b;
+  --corgi-orange-text: #087553;      /* green for text and links, 5.6:1 on white */
+  --corgi-orange-wash: #d9f5ea;
+  --brand-bright: #2ccf96;           /* decorative only: glows, dots */
   --on-brand: #fff;                  /* text and icons on green */
   --corgi-ink: #111;
   --corgi-gray-600: #6e6e73;
@@ -96,15 +97,20 @@
   --lime: #d7f7b8;
   /* Key card: deep greens under the text (white text ≥ 6:1), a brighter glow
      drifting along the bottom-right, away from the copy. */
-  --highlight: linear-gradient(160deg, #2a6d00 0%, #1f5f00 55%, #2f7d00 100%);
+  /* Sand at the top melting into green at the bottom, after the reference card. */
+  --highlight: linear-gradient(180deg, #3aa86e 0%, #2a9f66 55%, #1f9a62 100%);
   /* Swirl, as in the portfolio orb: a blurred conic gradient turning slowly. */
-  --highlight-swirl: conic-gradient(from 0deg, #58cc02 0deg, #a6e86b 60deg, #f3d6a8 120deg, #58cc02 190deg, #2b7a00 250deg, #8fdc3f 310deg, #58cc02 360deg);
+  --highlight-swirl:
+    radial-gradient(38% 45% at 82% 18%, rgb(255 210 160 / 0.9), transparent 70%),
+    radial-gradient(40% 40% at 92% 75%, rgb(190 240 120 / 0.75), transparent 70%),
+    radial-gradient(30% 30% at 60% 40%, rgb(255 236 190 / 0.35), transparent 70%);
   /* Keeps the copy area dark so white text stays ≥ 5:1 while the swirl moves. */
-  --highlight-scrim: linear-gradient(105deg, rgb(18 60 0 / 0.78) 0%, rgb(18 60 0 / 0.55) 45%, rgb(18 60 0 / 0) 80%);
+  /* A light, even veil: keeps white text ≥ 4.5:1 from the sandy top down. */
+  --highlight-scrim: linear-gradient(100deg, rgb(10 70 40 / 0.38) 0%, rgb(10 70 40 / 0.3) 45%, rgb(10 70 40 / 0) 75%);
   --radius-control: 999px;
   --radius-field: 14px;
   --radius-card: 40px;
-  --pressable-depth: 3px;
+  --pressable-depth: 0px;           /* flat: no Corgi edge */
   --shadow-panel: none;
   --shadow-sheet: none;
   --halftone-cell: 4px;
@@ -410,15 +416,10 @@
   &::before {
     content: "";
     position: absolute;
-    left: 30%;
-    top: -40%;
-    width: 110%;
-    aspect-ratio: 1;
-    border-radius: 50%;
+    inset: -30%;
     background: var(--highlight-swirl);
-    filter: blur(40px) saturate(1.1);
-    opacity: 0.7;
-    animation: highlight-spin 16s linear infinite;
+    filter: blur(30px);
+    animation: highlight-float 12s ease-in-out infinite alternate;
     pointer-events: none;
   }
   &::after {
@@ -429,6 +430,7 @@
     pointer-events: none;
   }
   & .eyebrow, & .display, & .lede, & .panel-title { color: #fff; }
+  text-shadow: 0 1px 10px rgb(0 0 0 / 0.12);
   & .eyebrow { color: rgb(255 255 255 / 0.88); }
 }
 /* Dark section, as in "Our Unique Advantage". */
@@ -515,7 +517,7 @@
   &:has([role="radio"][data-checked], [role="checkbox"][data-checked]) {
     border-color: var(--corgi-orange);
     background: color-mix(in srgb, var(--corgi-orange) 6%, white);
-    box-shadow: inset 0 0 0 0.5px var(--corgi-orange), 0 var(--pressable-depth) 0 0 var(--corgi-orange-edge);
+    box-shadow: inset 0 0 0 0.5px var(--corgi-orange);
   }
   &:has(:focus-visible) { outline: 2px solid var(--corgi-orange); outline-offset: 2px; }
 }
@@ -779,7 +781,7 @@
 }
 
 @keyframes rise { from { opacity: 0; transform: translateY(12px); filter: blur(3px); } to { opacity: 1; transform: none; filter: none; } }
-@keyframes highlight-spin { to { transform: rotate(360deg); } }
+@keyframes highlight-float { from { transform: translate(-6%, 4%) scale(1); } to { transform: translate(6%, -6%) scale(1.12); } }
 @keyframes mist-drift { from { transform: translateX(-2%); } to { transform: translateX(2%); } }
 @keyframes halftone-orbit { from { transform: translate(-8%, 4%) scale(1.04); } to { transform: translate(8%, -4%) scale(1.04); } }
 
