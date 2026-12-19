@@ -115,6 +115,13 @@
   --shadow-sheet: none;
   --halftone-cell: 4px;
 
+  /* Illustrated headers: smaller titles, room for the art. */
+  --head-height: 210px;
+  --head-halftone: none;
+  --title-size: 24px;
+  --lede-size: 15px;
+  --radius-choice: 18px;
+
   /* shadcn roles → Corgi */
   --background: var(--page);
   --foreground: var(--corgi-ink);
@@ -242,7 +249,7 @@
   text-wrap: balance;
 }
 @utility panel-title {
-  font-size: var(--panel-title-size);
+  font-size: var(--title-size, var(--panel-title-size));
   line-height: 1.1;
   font-weight: 400;
   letter-spacing: var(--h2-tracking);
@@ -253,8 +260,8 @@
 /* Highlighted words: IBM Plex Serif italic against Plex Sans. */
 @utility serif-accent { font-family: var(--font-serif); font-style: italic; font-weight: 400; color: var(--corgi-gray-500); }
 @utility lede {
-  font-size: var(--body-large-font-size);
-  line-height: 1.2;
+  font-size: var(--lede-size, var(--body-large-font-size));
+  line-height: 1.3;
   letter-spacing: var(--body-tracking);
   color: var(--corgi-gray-600);
   text-wrap: pretty;
@@ -376,7 +383,38 @@
   background: var(--corgi-canvas);
   box-shadow: var(--shadow-panel);
 }
-@utility panel-head { position: relative; min-height: 120px; padding: 24px var(--gutter); border-bottom: 1px solid var(--corgi-line); }
+/* Step header: compact title block bottom-left, the step's illustration
+   coming in from the right and fading out before it reaches the copy. */
+@utility panel-head {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: var(--head-height, 120px);
+  padding: 24px var(--gutter);
+  border-bottom: 1px solid var(--corgi-line);
+  & > :not(.absolute) { position: relative; z-index: 1; max-width: 60%; }
+  & .halftone { display: var(--head-halftone, block); }
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--art, none) right -12px top 38% / auto 150% no-repeat;
+    mix-blend-mode: multiply;   /* the art's white paper drops out on the grey panel */
+    -webkit-mask-image: linear-gradient(to left, #000 25%, rgb(0 0 0 / 0.6) 45%, transparent 70%);
+    mask-image: linear-gradient(to left, #000 25%, rgb(0 0 0 / 0.6) 45%, transparent 70%);
+    pointer-events: none;
+  }
+  /* narrow screens: the art sits behind the copy, so it steps back */
+  @media (width < 40rem) {
+    &::before { opacity: 0.28; background-size: auto 115%; }
+  }
+  &[data-step="activity"], &[data-step="business"] { --art: url(/art/shop.jpg); }
+  &[data-step="premises"] { --art: url(/art/premises.jpg); }
+  &[data-step="cover"] { --art: url(/art/cover.jpg); }
+  &[data-step="check"], &[data-step="quote"], &[data-step="accept"] { --art: url(/art/quote.jpg); }
+  &[data-step="pay"], &[data-step="done"] { --art: url(/art/done.jpg); }
+}
 @utility panel-sheet {
   /* each block of content gets a hairline above it */
   & section + section, & .highlight + section, & .notice + section {
@@ -508,7 +546,7 @@
   padding: 14px 16px;
   margin-bottom: var(--pressable-depth);
   border: 1px solid var(--corgi-line);
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-choice, var(--radius-control));
   corner-shape: var(--corner-shape);
   background: var(--corgi-surface);
   box-shadow: 0 var(--pressable-depth) 0 0 var(--edge);

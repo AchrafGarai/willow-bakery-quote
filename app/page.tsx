@@ -227,7 +227,7 @@ export default function Home() {
         <div className="rail-divider">
         <main key={id} className="rule-top rule-bottom">
           <div className="panel relative">
-            <div className="panel-head pr-28">
+            <div className="panel-head pr-28" data-step={id}>
               <h1 ref={heading} tabIndex={-1} className="panel-title rise outline-none" style={{ "--i": 1 } as CSSProperties}>
                 <Accented text={title} />
               </h1>
