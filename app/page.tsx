@@ -220,15 +220,14 @@ export default function Home() {
   return (
     <>
       <div className="mist" aria-hidden="true" />
+      <div className="meadow" aria-hidden="true" />
 
-      <header className="nav-bar rule-bottom">
-        <div className="rails flex min-h-16 items-center justify-between px-(--gutter)">
-          <span className="text-brand text-xl font-semibold tracking-tight">Corgi</span>
-          <span className="eyebrow">{(values.businessName as string) || "Business insurance"}</span>
-        </div>
+      <header className="nav-bar">
+        <span className="nav-brand">Corgi</span>
+        <span className="nav-meta">{(values.businessName as string) || "Business insurance"}</span>
       </header>
 
-      <div className="rails flow pt-12 pb-28 sm:pt-20 lg:pb-10">
+      <div className="rails flow pt-24 pb-28 sm:pt-28 lg:pb-10">
         <StepList groups={groups} current={id} />
         <div className="rail-divider">
         <main key={id}>
