@@ -9,7 +9,7 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-fraunces);
+  --font-heading: var(--font-instrument);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -84,24 +84,24 @@
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
+  --background: oklch(0.13 0.006 20);
+  --foreground: oklch(0.96 0.005 60);
+  --card: oklch(0.17 0.008 20);
+  --card-foreground: oklch(0.96 0.005 60);
+  --popover: oklch(0.17 0.008 20);
+  --popover-foreground: oklch(0.96 0.005 60);
+  --primary: oklch(0.97 0.005 60);
+  --primary-foreground: oklch(0.15 0.01 20);
+  --secondary: oklch(0.22 0.01 20);
+  --secondary-foreground: oklch(0.96 0.005 60);
+  --muted: oklch(0.22 0.01 20);
+  --muted-foreground: oklch(0.68 0.012 40);
+  --accent: oklch(0.24 0.012 20);
+  --accent-foreground: oklch(0.96 0.005 60);
   --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
+  --border: oklch(1 0 0 / 9%);
+  --input: oklch(1 0 0 / 12%);
+  --ring: oklch(0.75 0.1 30);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
@@ -127,4 +127,86 @@
   html {
     @apply font-sans;
   }
+}
+/* Orb colours, set per step on .stage and animated between steps */
+@property --orb-a { syntax: "<color>"; inherits: true; initial-value: oklch(0.8 0.16 70); }
+@property --orb-b { syntax: "<color>"; inherits: true; initial-value: oklch(0.65 0.2 25); }
+@property --orb-c { syntax: "<color>"; inherits: true; initial-value: oklch(0.75 0.12 320); }
+
+.stage { transition: --orb-a 1.2s ease, --orb-b 1.2s ease, --orb-c 1.2s ease; }
+
+.ambient {
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(60% 45% at 50% 12%, color-mix(in oklch, var(--orb-b) 24%, transparent), transparent 70%),
+    radial-gradient(45% 35% at 90% 95%, color-mix(in oklch, var(--orb-c) 14%, transparent), transparent 70%);
+}
+
+.dots {
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background-image: radial-gradient(circle, oklch(1 0 0 / 0.14) 1px, transparent 1.6px);
+  background-size: 18px 18px;
+  mask-image: radial-gradient(70% 45% at 50% 15%, black, transparent);
+  animation: breathe 8s ease-in-out infinite;
+}
+
+.orb {
+  position: relative; isolation: isolate; overflow: hidden; border-radius: 9999px;
+  background: radial-gradient(circle, var(--orb-a), var(--orb-c) 75%);
+  box-shadow: 0 0 0 1px oklch(1 0 0 / 0.08), 0 20px 90px -20px var(--orb-b), inset 0 0 40px oklch(1 0 0 / 0.3);
+}
+.orb::before {
+  content: ""; position: absolute; inset: -30%; z-index: -1;
+  background:
+    radial-gradient(circle at 30% 40%, var(--orb-a) 0 18%, transparent 45%),
+    radial-gradient(circle at 68% 55%, var(--orb-b) 0 15%, transparent 42%),
+    radial-gradient(circle at 45% 78%, var(--orb-c) 0 20%, transparent 50%);
+  filter: blur(14px);
+  animation: spin 16s linear infinite;
+}
+.orb::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit;
+  background:
+    radial-gradient(circle at 32% 24%, oklch(1 0 0 / 0.5), transparent 38%),
+    radial-gradient(circle, transparent 55%, oklch(1 0 0 / 0.22));
+}
+
+.halo {
+  position: absolute; inset: -55%; z-index: -1; border-radius: 9999px; pointer-events: none;
+  background: radial-gradient(circle, color-mix(in oklch, var(--orb-b) 38%, transparent), transparent 62%);
+  animation: breathe 6s ease-in-out infinite;
+}
+
+.orbit {
+  position: absolute; inset: -16%; border-radius: 9999px; pointer-events: none;
+  background-image: radial-gradient(circle, oklch(1 0 0 / 0.5) 1px, transparent 1.5px);
+  background-size: 9px 9px;
+  mask-image: radial-gradient(circle, transparent 63%, black 65%, black 67%, transparent 70%);
+  animation: spin 60s linear infinite;
+}
+
+.choice { background: oklch(1 0 0 / 0.03); transition: background 0.4s, border-color 0.4s, box-shadow 0.4s; }
+.choice:has([data-checked]) {
+  background:
+    radial-gradient(120% 130% at 50% 125%, color-mix(in oklch, var(--orb-b) 42%, transparent), transparent 70%),
+    oklch(1 0 0 / 0.05);
+  border-color: oklch(1 0 0 / 0.22);
+  box-shadow: 0 18px 50px -30px var(--orb-b);
+}
+
+.dock {
+  background: oklch(0.09 0.005 20 / 0.75);
+  backdrop-filter: blur(20px);
+  border: 1px solid oklch(1 0 0 / 0.08);
+  box-shadow: 0 -10px 60px -30px var(--orb-b);
+}
+
+.enter { animation: enter 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes breathe { 50% { opacity: 0.55; transform: scale(1.06); } }
+@keyframes enter { from { opacity: 0; transform: translateY(10px); filter: blur(6px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .orb::before, .halo, .orbit, .dots, .enter { animation: none; }
 }

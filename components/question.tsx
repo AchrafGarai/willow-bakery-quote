@@ -13,20 +13,20 @@ import type { Option, QuestionDef } from "@/lib/data";
 
 function ChoiceCard({ id, o, children }: { id: string; o: Option; children: ReactNode }) {
   return (
-    <FieldLabel htmlFor={id} className="bg-card">
+    <FieldLabel htmlFor={id} className="choice rounded-2xl! border-white/10">
       <Field orientation="horizontal">
         <FieldContent>
           <FieldTitle>{o.label}</FieldTitle>
           {o.features && (
-            <p className="font-heading text-2xl">
-              {o.meta}<span className="text-muted-foreground text-sm font-sans"> /mo</span>
+            <p className="font-heading my-1 text-4xl">
+              {o.meta}<span className="text-muted-foreground font-sans text-sm"> /mo</span>
             </p>
           )}
           {o.description && <FieldDescription>{o.description}</FieldDescription>}
           {o.features && (
             <ul className="mt-2 space-y-1 text-sm">
               {o.features.map((f) => (
-                <li key={f} className="flex gap-1.5"><Check className="text-primary size-4 shrink-0" />{f}</li>
+                <li key={f} className="text-muted-foreground flex gap-1.5"><Check className="size-4 shrink-0 text-white/70" />{f}</li>
               ))}
             </ul>
           )}
@@ -66,7 +66,7 @@ export function Question({ q, control }: { q: QuestionDef; control: Control }) {
           });
           return (
             <FieldSet className={cn(span)} data-invalid={fieldState.invalid}>
-              <FieldLegend>{q.label}</FieldLegend>
+              <FieldLegend className="text-muted-foreground text-xs! font-normal tracking-[0.18em] uppercase">{q.label}</FieldLegend>
               {q.description && <FieldDescription>{q.description}</FieldDescription>}
               {q.type === "radio" ? (
                 <RadioGroup value={field.value} onValueChange={field.onChange} className={cn("grid gap-3", cols)}>
@@ -94,18 +94,18 @@ export function Question({ q, control }: { q: QuestionDef; control: Control }) {
           return (
             <Field orientation="horizontal" className={cn(span)} data-invalid={fieldState.invalid}>
               <Checkbox id={q.name} checked={field.value} onCheckedChange={field.onChange} />
-              <FieldLabel htmlFor={q.name} className="font-normal">{q.label}</FieldLabel>
+              <FieldLabel htmlFor={q.name} className="text-muted-foreground font-normal">{q.label}</FieldLabel>
             </Field>
           );
         }
 
         return (
           <Field className={cn(span)} data-invalid={fieldState.invalid}>
-            <FieldLabel htmlFor={q.name}>{q.label}</FieldLabel>
+            <FieldLabel htmlFor={q.name} className="text-muted-foreground font-normal">{q.label}</FieldLabel>
             <Input
               id={q.name}
               type={q.type}
-              className="bg-card"
+              className="h-12 rounded-xl px-4 text-base dark:bg-white/[0.03]"
               {...field}
               value={Number.isNaN(field.value) ? "" : field.value}
               onChange={(e) => field.onChange(q.type === "number" ? e.target.valueAsNumber : e.target.value)}
