@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import { Geist_Mono, Inter_Tight } from "next/font/google";
+import { Geist_Mono, Source_Sans_3, Source_Serif_4 } from "next/font/google";
 import "./globals.css";
 
-const sans = Inter_Tight({ variable: "--font-inter-tight", subsets: ["latin"] });
+const sans = Source_Sans_3({ variable: "--font-source-sans", subsets: ["latin"] });
+const heading = Source_Serif_4({ variable: "--font-source-serif", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${sans.variable} ${geistMono.variable} h-full`}>
+    <html lang="en" className={`${sans.variable} ${heading.variable} ${geistMono.variable} h-full`}>
       <body className="relative min-h-full">{children}</body>
     </html>
   );
