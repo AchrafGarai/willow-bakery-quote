@@ -52,3 +52,14 @@ Demo controls → **Reset demo**, or **Start a new quote** on the confirmation p
   Any other count explains that it can't be priced in this demo, rather than inventing a rate.
 - "Today" is fixed to 7 December 2026.
 - The Corgi logo is a text placeholder until the brand kit assets are added.
+
+## Theme
+
+Every design decision lives in [`app/theme.css`](app/theme.css): palette, type scale, radii, shadows and the signature treatments, all measured from corgi.insure. The shadcn components and the screens only name roles (`pressable`, `panel`, `field`, `choice`, `notice`, `rails`, `mist`, `halftone`), so changing a value there restyles the whole flow.
+
+- **Pressable buttons:** a face on a darker edge `--pressable-depth` (4px) below it, with 16px superellipse corners. Pressing drops the face onto the edge. Choice cards use the same mechanism and stay pressed while selected.
+- **Quote panel:** a grey shell, a white sheet for the fields and a grey tray for the actions, as on Corgi's own quote form.
+- **Rails:** hairlines (`#e1e1e1`) run along the panel edges and across the window.
+- **Mist:** a cloud bank drawn with gradients. It doesn't use Corgi's photo.
+- **Halftone:** CSS only. The source picture is multiplied with a rotated dot screen and thresholded with `contrast()`, so darker areas get bigger dots. Pass `src` to `<Halftone>` to screen any image.
+- **Fonts:** Corgi's display faces are licensed, so the theme uses free look-alikes. Geist 500 with tight tracking stands in for the headings, and Instrument Serif italic stands in for the orange serif accents. To put a word in the accent, wrap it in `*stars*` in the heading text.

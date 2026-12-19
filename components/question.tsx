@@ -9,15 +9,13 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { cn } from "@/lib/utils";
 import type { Option, QuestionDef } from "@/lib/data";
 
-const picked = "data-checked:bg-brand data-checked:border-brand";
-
 function Choice({ id, o, children }: { id: string; o: Option; children: ReactNode }) {
   return (
     <label htmlFor={id} className="choice">
       <span className="flex-1">
-        <span className="text-contrast block font-medium">{o.label}</span>
-        {o.meta && <span className="text-contrast mt-0.5 block text-sm">{o.meta}</span>}
-        {o.description && <span className="text-secondary-text mt-1 block text-sm text-pretty">{o.description}</span>}
+        <span className="text-ink block font-medium">{o.label}</span>
+        {o.meta && <span className="text-ink text-label mt-0.5 block">{o.meta}</span>}
+        {o.description && <span className="text-subtle text-label mt-1 block text-pretty">{o.description}</span>}
       </span>
       {children}
     </label>
@@ -26,7 +24,7 @@ function Choice({ id, o, children }: { id: string; o: Option; children: ReactNod
 
 export function FieldError({ id, message }: { id: string; message?: string }) {
   if (!message) return null;
-  return <p id={id} className="mt-1.5 text-sm font-medium text-red-700">{message}</p>;
+  return <p id={id} className="error-text mt-1.5">{message}</p>;
 }
 
 export function Question({ q, control, disabled }: { q: QuestionDef; control: Control; disabled?: boolean }) {
@@ -40,8 +38,8 @@ export function Question({ q, control, disabled }: { q: QuestionDef; control: Co
         const hintId = `${q.name}-hint`;
         const error = <FieldError id={errorId} message={fieldState.error?.message} />;
         const note = q.note && (
-          <p className="bg-bg-100 text-fg mt-3 flex gap-2 rounded-xl p-3.5 text-sm">
-            <Info className="text-secondary-text mt-0.5 size-4 shrink-0" aria-hidden="true" />
+          <p className="notice mt-3">
+            <Info className="notice-icon mt-0.5 size-4 shrink-0" aria-hidden="true" />
             {q.note}
           </p>
         );
@@ -54,23 +52,23 @@ export function Question({ q, control, disabled }: { q: QuestionDef; control: Co
             return (
               <Choice key={o.value} id={id} o={o}>
                 {q.type === "radio" ? (
-                  <RadioGroupItem id={id} value={o.value} className={cn("mt-0.5", picked)} />
+                  <RadioGroupItem id={id} value={o.value} className="mt-0.5" />
                 ) : (
-                  <Checkbox id={id} checked={field.value.includes(o.value)} onCheckedChange={toggle} className={cn("mt-0.5", picked)} />
+                  <Checkbox id={id} checked={field.value.includes(o.value)} onCheckedChange={toggle} className="mt-0.5" />
                 )}
               </Choice>
             );
           });
           return (
             <fieldset className={cn(span)} aria-describedby={fieldState.error ? errorId : undefined} disabled={disabled}>
-              <legend className="label mb-1">{q.label}</legend>
-              {q.description && <p className="text-secondary-text mb-3 text-sm">{q.description}</p>}
+              <legend className="field-label mb-1">{q.label}</legend>
+              {q.description && <p className="eyebrow mb-3 font-normal">{q.description}</p>}
               {q.type === "radio" ? (
-                <RadioGroup value={field.value} onValueChange={field.onChange} aria-invalid={fieldState.invalid} className="mt-2 grid gap-2.5 sm:grid-cols-2">
+                <RadioGroup value={field.value} onValueChange={field.onChange} aria-invalid={fieldState.invalid} className="mt-2 grid gap-2 sm:grid-cols-2">
                   {cards}
                 </RadioGroup>
               ) : (
-                <div className="mt-2 grid gap-2.5">{cards}</div>
+                <div className="mt-2 grid gap-2">{cards}</div>
               )}
               {error}
               {note}
@@ -81,8 +79,8 @@ export function Question({ q, control, disabled }: { q: QuestionDef; control: Co
         if (q.type === "checkbox") {
           return (
             <div className={cn(span)}>
-              <label htmlFor={q.name} className="flex items-start gap-2.5 text-sm">
-                <Checkbox id={q.name} checked={!!field.value} onCheckedChange={field.onChange} className={cn("mt-0.5", picked)} />
+              <label htmlFor={q.name} className="text-label flex items-start gap-2.5">
+                <Checkbox id={q.name} checked={!!field.value} onCheckedChange={field.onChange} className="mt-0.5" />
                 {q.label}
               </label>
               {error}
@@ -93,10 +91,10 @@ export function Question({ q, control, disabled }: { q: QuestionDef; control: Co
         const empty = field.value == null || Number.isNaN(field.value);
         return (
           <div className={cn(span)}>
-            <label htmlFor={q.name} className="label">{q.label}</label>
+            <label htmlFor={q.name} className="field-label">{q.label}</label>
             <div className="relative mt-1.5">
               {q.format === "gbp" && (
-                <span className="text-secondary-text pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2" aria-hidden="true">£</span>
+                <span className="text-faint pointer-events-none absolute top-1/2 left-3 -translate-y-1/2" aria-hidden="true">£</span>
               )}
               <Input
                 id={q.name}
@@ -115,14 +113,10 @@ export function Question({ q, control, disabled }: { q: QuestionDef; control: Co
                 min={q.min}
                 aria-invalid={fieldState.invalid}
                 aria-describedby={[q.description && hintId, fieldState.error && errorId].filter(Boolean).join(" ") || undefined}
-                className={cn(
-                  "bg-bg-100 text-contrast focus-visible:ring-brand/25 focus-visible:border-brand-text h-11 rounded-xl border-transparent px-3.5 text-[0.9375rem] shadow-none",
-                  "aria-invalid:border-red-600 aria-invalid:ring-0",
-                  q.format === "gbp" && "pl-7",
-                )}
+                className={cn(q.format === "gbp" && "field-prefix")}
               />
             </div>
-            {q.description && <p id={hintId} className="text-secondary-text mt-1.5 text-sm">{q.description}</p>}
+            {q.description && <p id={hintId} className="eyebrow mt-1.5 font-normal">{q.description}</p>}
             {error}
           </div>
         );

@@ -2,9 +2,10 @@
 
 import { useState, type ReactNode } from "react";
 import { BadgeCheck } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
-import { BusyPanel, Notice, Orb, PriceCard, Rows, type Row } from "@/components/bits";
+import { BusyPanel, Notice, PriceCard, Rows, type Row } from "@/components/bits";
 import { FieldError } from "@/components/question";
 import { employeesSchema, fixtures, gbp, longDate, testCard, declineCard, type Values } from "@/lib/data";
 import type { Quote, Receipt } from "@/lib/demo-api";
@@ -61,24 +62,24 @@ export function QuoteView(props: {
         <BusyPanel title="Updating your quote" stages={["Saving your corrected answer", "Re-rating your cover", "Comparing with your last price"]} />
       ) : (
         <PriceCard label={stale ? "Your last price" : "Your monthly price"}>
-          <p className={cn("mt-1 text-5xl font-semibold tracking-[-0.03em] tabular-nums", stale ? "text-secondary-text" : "text-contrast")}>
+          <p className={cn("display mt-2 tabular-nums", stale && "text-faint")}>
             <span className={cn(stale && "line-through decoration-2")}>{gbp(quote.monthly)}</span>
-            <span className="text-secondary-text text-lg font-normal tracking-normal"> /month</span>
+            <span className="lede"> /month</span>
           </p>
           {stale ? (
-            <p className="text-contrast mt-2 text-sm font-medium">Out of date: your answers have changed since this price.</p>
+            <p className="text-ink text-label mt-3 font-medium">Out of date: your answers have changed since this price.</p>
           ) : previous && diff !== 0 ? (
-            <p className="text-secondary-text mt-2 text-sm">
+            <p className="eyebrow mt-3 font-normal">
               Was <span className="line-through">{gbp(previous.monthly)}</span> · {diff > 0 ? "up" : "down"} {gbp(Math.abs(diff))} a month
             </p>
           ) : (
-            <p className="text-secondary-text mt-2 text-sm">{gbp(quote.monthly * fixtures.payments)} a year, paid monthly</p>
+            <p className="eyebrow mt-3 font-normal">{gbp(quote.monthly * fixtures.payments)} a year, paid monthly</p>
           )}
         </PriceCard>
       )}
 
       {error && (
-        <Notice tone="error" title="We couldn't update your price" action={<button className="btn" onClick={props.onRetry}>Try again</button>}>
+        <Notice tone="error" title="We couldn't update your price" action={<Button variant="secondary" size="sm" onClick={props.onRetry}>Try again</Button>}>
           {error}
         </Notice>
       )}
@@ -93,7 +94,7 @@ export function QuoteView(props: {
       <Rows title="Your cover" rows={coverRows(values)} />
 
       <section>
-        <h2 className="label mb-1">Based on your answers</h2>
+        <h2 className="eyebrow mb-1">Based on your answers</h2>
         {draft === null ? (
           <Rows
             rows={[
@@ -101,14 +102,14 @@ export function QuoteView(props: {
               {
                 label: "Employees",
                 value: saved,
-                action: <button className="link text-sm" onClick={open} disabled={busy}>Change</button>,
+                action: <button className="link-brand text-label" onClick={open} disabled={busy}>Change</button>,
               },
               { label: "Cover starts", value: longDate(values.startDate as string) },
             ]}
           />
         ) : (
-          <div className="bg-bg-100 mt-2 rounded-2xl p-5">
-            <label htmlFor="employees-edit" className="label">Number of employees</label>
+          <div className="well mt-2 p-5">
+            <label htmlFor="employees-edit" className="field-label">Number of employees</label>
             <Input
               id="employees-edit"
               autoFocus
@@ -119,19 +120,19 @@ export function QuoteView(props: {
               onKeyDown={(e) => e.key === "Enter" && apply()}
               aria-invalid={!!draftError}
               aria-describedby={draftError ? "employees-edit-error" : "employees-edit-hint"}
-              className="text-contrast focus-visible:ring-brand/25 aria-invalid:border-red-600 mt-1.5 h-11 max-w-40 rounded-xl border-transparent bg-white px-3.5 text-[0.9375rem] shadow-none"
+              className="mt-1.5 max-w-40"
             />
-            <p id="employees-edit-hint" className="text-secondary-text mt-1.5 text-sm">
+            <p id="employees-edit-hint" className="eyebrow mt-1.5 font-normal">
               Include part-time staff. Don&apos;t count yourself. Your other answers stay as they are.
             </p>
             <FieldError id="employees-edit-error" message={draftError} />
             <div className="mt-4 flex gap-2">
-              <button className="btn btn-solid" onClick={apply}>Update quote</button>
-              <button className="btn" onClick={cancel}>Cancel</button>
+              <Button size="sm" onClick={apply}>Update quote</Button>
+              <Button variant="secondary" size="sm" onClick={cancel}>Cancel</Button>
             </div>
           </div>
         )}
-        <button className="link mt-3 text-sm" onClick={props.onEditAnswers} disabled={busy}>Review all your answers</button>
+        <button className="link mt-3" onClick={props.onEditAnswers} disabled={busy}>Review all your answers</button>
       </section>
     </div>
   );
@@ -170,9 +171,9 @@ export function AcceptView({ quote, values, accepted, wasAccepted, onAccept }: {
         ]}
       />
       <label htmlFor="accept" className="choice items-start">
-        <Checkbox id="accept" checked={accepted} onCheckedChange={(on) => onAccept(!!on)} className="data-checked:bg-brand data-checked:border-brand mt-0.5" />
-        <span className="text-contrast text-sm">
-          I accept this quote of <strong>{gbp(quote.monthly)} a month</strong> ({gbp(total)} for the year) and the policy terms.
+        <Checkbox id="accept" checked={accepted} onCheckedChange={(on) => onAccept(!!on)} className="mt-0.5" />
+        <span className="text-ink text-label">
+          I accept this quote of <strong className="font-medium">{gbp(quote.monthly)} a month</strong> ({gbp(total)} for the year) and the policy terms.
         </span>
       </label>
     </div>
@@ -188,7 +189,7 @@ export function PayView({ quote, busy, error, onUseTestCard, children }: {
     <div className="space-y-8">
       <Notice
         title="Demo checkout: no real money moves"
-        action={<button className="btn" onClick={onUseTestCard} disabled={busy}>Use the test card</button>}
+        action={<Button variant="secondary" size="sm" onClick={onUseTestCard} disabled={busy}>Use the test card</Button>}
       >
         Test card <span className="font-mono">{testCard.cardNumber}</span>, expiry {testCard.expiry}, code {testCard.cvc}.
         To see a declined payment, use <span className="font-mono">{declineCard}</span>.
@@ -212,9 +213,9 @@ export function DoneView({ quote, receipt, values }: { quote: Quote; receipt: Re
   return (
     <div className="space-y-8">
       <PriceCard label="Policy reference">
-        <p className="text-contrast mt-1 font-mono text-3xl font-semibold tracking-wider">{fixtures.policyRef}</p>
-        <p className="text-contrast mt-3 inline-flex items-center gap-1.5 text-sm font-medium">
-          <BadgeCheck className="size-4 text-emerald-700" aria-hidden="true" /> Active demo policy
+        <p className="panel-title mt-2 font-mono">{fixtures.policyRef}</p>
+        <p className="tag mt-3 gap-1.5">
+          <BadgeCheck className="notice-icon-success size-3.5" aria-hidden="true" /> Active demo policy
         </p>
       </PriceCard>
       <Rows
@@ -237,9 +238,8 @@ export function DoneView({ quote, receipt, values }: { quote: Quote; receipt: Re
           { label: "Still to pay", value: `${fixtures.payments - 1} monthly payments of ${gbp(quote.monthly)}` },
         ]}
       />
-      <p className="text-sm">We&apos;ve sent your policy documents and receipt to {values.email as string}.</p>
+      <p className="text-label text-subtle">We&apos;ve sent your policy documents and receipt to {values.email as string}.</p>
     </div>
   );
 }
 
-export { Orb };

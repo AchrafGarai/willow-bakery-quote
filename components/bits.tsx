@@ -1,17 +1,23 @@
 "use client";
 
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { Fragment, useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { AlertCircle, CheckCircle2, Info } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-export function Orb({ size = 28 }: { size?: number }) {
+/** CSS halftone (see `halftone` in app/theme.css). Pass `src` for a picture; without it, a lit sphere. */
+export function Halftone({ size = 64, src, spin, className }: { size?: number; src?: string; spin?: boolean; className?: string }) {
+  const style = { width: size, height: size, ...(src && { "--halftone-src": `url(${src})` }) } as CSSProperties;
   return (
-    <span className="orb" style={{ "--size": `${size}px` } as CSSProperties} aria-hidden="true">
-      <span className="orb-swirl a" />
-      <span className="orb-swirl b" />
-      <span className="orb-core" />
-      <span className="orb-shine" />
+    <span className={cn("halftone", !src && "halftone-sphere", spin && "halftone-spin", className)} style={style} aria-hidden="true">
+      <span className="halftone-render" />
     </span>
+  );
+}
+
+/** Heading text where *starred* words take Corgi's italic serif accent. */
+export function Accented({ text }: { text: string }) {
+  return text.split(/\*([^*]+)\*/).map((part, i) =>
+    i % 2 ? <em key={i} className="serif-accent">{part}</em> : <Fragment key={i}>{part}</Fragment>,
   );
 }
 
@@ -20,12 +26,12 @@ export type Row = { label: string; value: ReactNode; strong?: boolean; action?: 
 export function Rows({ title, rows }: { title?: string; rows: Row[] }) {
   return (
     <section>
-      {title && <h2 className="label mb-1">{title}</h2>}
-      <dl className="text-sm">
+      {title && <h2 className="eyebrow mb-1">{title}</h2>}
+      <dl className="text-label">
         {rows.map((r) => (
-          <div key={r.label} className="border-line flex items-baseline justify-between gap-4 border-b py-2.5 last:border-0">
-            <dt className={cn(r.strong ? "text-contrast font-semibold" : "text-fg")}>{r.label}</dt>
-            <dd className={cn("text-contrast flex items-baseline gap-3 text-right tabular-nums", r.strong && "font-semibold")}>
+          <div key={r.label} className="hairline flex items-baseline justify-between gap-4 border-b py-3 last:border-0">
+            <dt className={cn(r.strong ? "text-ink font-medium" : "text-subtle")}>{r.label}</dt>
+            <dd className={cn("text-ink flex items-baseline gap-3 text-right tabular-nums", r.strong && "font-medium")}>
               {r.value}
               {r.action}
             </dd>
@@ -37,9 +43,9 @@ export function Rows({ title, rows }: { title?: string; rows: Row[] }) {
 }
 
 const tones = {
-  info: { icon: Info, box: "bg-bg-100 text-fg", iconClass: "text-secondary-text" },
-  error: { icon: AlertCircle, box: "bg-red-50 text-red-900", iconClass: "text-red-700" },
-  success: { icon: CheckCircle2, box: "bg-emerald-50 text-emerald-950", iconClass: "text-emerald-700" },
+  info: { icon: Info, box: "", iconClass: "notice-icon" },
+  error: { icon: AlertCircle, box: "notice-error", iconClass: "notice-icon-error" },
+  success: { icon: CheckCircle2, box: "notice-success", iconClass: "notice-icon-success" },
 };
 
 /** Status message: an icon and words carry the meaning, colour only reinforces it. */
@@ -47,10 +53,10 @@ export function Notice({ tone = "info", title, children, action }: { tone?: keyo
   const t = tones[tone];
   const Icon = t.icon;
   return (
-    <div role={tone === "error" ? "alert" : "status"} className={cn("flex gap-3 rounded-2xl p-4 text-sm", t.box)}>
+    <div role={tone === "error" ? "alert" : "status"} className={cn("notice", t.box)}>
       <Icon className={cn("mt-0.5 size-4 shrink-0", t.iconClass)} aria-hidden="true" />
       <div className="flex-1 space-y-1">
-        {title && <p className="font-semibold">{title}</p>}
+        {title && <p className="font-medium">{title}</p>}
         {children && <div className="text-pretty">{children}</div>}
         {action && <div className="pt-2">{action}</div>}
       </div>
@@ -58,7 +64,7 @@ export function Notice({ tone = "info", title, children, action }: { tone?: keyo
   );
 }
 
-/** Progress for simulated work: the orb plus stage messages read out politely. */
+/** Progress for simulated work: a moving halftone plus stage messages read out politely. */
 export function BusyPanel({ title, stages }: { title: string; stages: string[] }) {
   const [i, setI] = useState(0);
   useEffect(() => {
@@ -66,11 +72,11 @@ export function BusyPanel({ title, stages }: { title: string; stages: string[] }
     return () => clearInterval(t);
   }, [stages.length]);
   return (
-    <div role="status" aria-live="polite" className="bg-bg-100 flex flex-col items-center gap-4 rounded-[var(--radius-media)] px-6 py-12 text-center">
-      <Orb size={48} />
+    <div role="status" aria-live="polite" className="well flex flex-col items-center gap-4 px-6 py-12 text-center">
+      <Halftone size={72} spin />
       <div>
-        <p className="text-contrast font-semibold">{title}</p>
-        <p className="text-secondary-text mt-1 text-sm">{stages[i]}…</p>
+        <p className="text-ink font-medium">{title}</p>
+        <p className="eyebrow mt-1">{stages[i]}…</p>
       </div>
     </div>
   );
@@ -78,8 +84,8 @@ export function BusyPanel({ title, stages }: { title: string; stages: string[] }
 
 export function PriceCard({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="bg-bg-100 rounded-[var(--radius-media)] px-6 py-7 sm:px-10">
-      <p className="label">{label}</p>
+    <div className="well px-6 py-7 sm:px-8">
+      <p className="eyebrow">{label}</p>
       {children}
     </div>
   );

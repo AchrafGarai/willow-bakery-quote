@@ -1,0 +1,640 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   CORGI SKIN
+   Every design decision for the app lives in this file: colour, type, shape,
+   depth, motion and the signature treatments (pressable buttons, rails, mist,
+   halftone). Components only name roles ("primary", "panel", "pressable"),
+   so changing a value here restyles the whole flow.
+
+   Values are measured from corgi.insure (Dec 2026). Their display faces
+   (heroHeading, f37Bolton, heroSerif) are licensed, so this skin uses free
+   look-alikes: Geist 500 with tight tracking, and Instrument Serif italic.
+   ───────────────────────────────────────────────────────────────────────── */
+
+:root {
+  /* Palette */
+  --corgi-orange: #ff5c00;
+  --corgi-orange-hover: #ff7d33;
+  --corgi-orange-active: #ff9d66;
+  --corgi-orange-edge: #cc4a00;      /* the darker "side" of a pressable button */
+  --corgi-orange-text: #c24400;      /* orange for small text, 4.9:1 on white */
+  --corgi-orange-wash: #ffdecc;      /* tinted fills, e.g. the upload drop zone */
+  --corgi-ink: #191919;              /* headings, body text, dark button */
+  --corgi-ink-hover: #333;
+  --corgi-ink-edge: #000;
+  --corgi-gray-700: #4a4a4a;         /* nav links, large body */
+  --corgi-gray-600: #4e4e4e;         /* hero subtitle */
+  --corgi-gray-500: #626262;         /* small print */
+  --corgi-gray-400: #858585;         /* placeholders */
+  --corgi-line: #e1e1e1;             /* every hairline, card border, rail */
+  --corgi-line-strong: #bdbdbd;
+  --corgi-canvas: #f6f6f6;           /* page and card shell */
+  --corgi-surface: #fff;
+  --corgi-dark: #2c2c2c;             /* dark sections */
+  --corgi-danger: #e5243b;
+  --corgi-danger-ring: #ff8092;
+  --corgi-danger-wash: #ffe9ec;
+  --corgi-success: #13804b;
+  --corgi-success-wash: #e3f5ea;
+
+  /* Shape */
+  --corner-shape: superellipse(1.6); /* Corgi's "smooth corner" */
+  --radius-control: 16px;            /* buttons */
+  --radius-field: 12px;              /* inputs, nav links, tags */
+  --radius-card: 24px;               /* cards and the quote panel */
+
+  /* Depth */
+  --pressable-depth: 4px;
+  --press-ease: 75ms cubic-bezier(0.4, 0, 0.2, 1);
+  --shadow-card: 0 0 16px 0 rgb(25 25 25 / 0.05);
+  --shadow-panel: 0 0 24px 0 rgb(25 25 25 / 0.35);
+  --shadow-sheet: 0 0 16px 0 rgb(25 25 25 / 0.06);
+  --focus-ring: 0 0 0 3px color-mix(in srgb, var(--corgi-orange) 50%, white);
+  --danger-ring: 0 0 0 3px var(--corgi-danger-ring);
+
+  /* Type scale (Corgi's own variables, mobile first) */
+  --h1-font-size: 36px;
+  --h1-tracking: -0.032em;
+  --h2-font-size: 28px;
+  --h2-tracking: -0.032em;
+  --panel-title-size: 28px;
+  --body-font-size: 14px;
+  --body-tracking: -0.015em;
+  --body-large-font-size: 18px;
+  --btn-font-size: 14px;
+  --btn-tracking: -0.015em;
+  --label-font-size: 14px;
+  --small-font-size: 12px;
+
+  /* Layout */
+  --frame: 640px;                    /* the quote panel; rails line up with it */
+  --gutter: 16px;
+
+  /* Treatments */
+  --halftone-ink: var(--corgi-orange);
+  --halftone-cell: 5px;
+
+  /* shadcn roles → Corgi */
+  --background: var(--corgi-canvas);
+  --foreground: var(--corgi-ink);
+  --card: var(--corgi-surface);
+  --card-foreground: var(--corgi-ink);
+  --popover: var(--corgi-surface);
+  --popover-foreground: var(--corgi-ink);
+  --primary: var(--corgi-orange);
+  --primary-foreground: #fff;
+  --secondary: var(--corgi-surface);
+  --secondary-foreground: var(--corgi-ink);
+  --muted: var(--corgi-canvas);
+  --muted-foreground: var(--corgi-gray-600);
+  --accent: var(--corgi-orange);
+  --accent-foreground: var(--corgi-ink);
+  --destructive: var(--corgi-danger);
+  --border: var(--corgi-line);
+  --input: var(--corgi-line);
+  --ring: var(--corgi-orange);
+  --radius: 0.75rem;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --h1-font-size: 48px;
+    --h2-font-size: 40px;
+    --panel-title-size: 32px;
+    --body-font-size: 16px;
+    --btn-font-size: 16px;
+    --gutter: 24px;
+  }
+}
+@media (min-width: 1024px) {
+  :root {
+    --h1-font-size: 60px;
+    --h2-font-size: 48px;
+    --body-large-font-size: 20px;
+  }
+}
+
+@theme inline {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-heading: var(--font-sans);
+  --font-serif: var(--font-instrument-serif), Georgia, serif;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* Named roles for the screens */
+  --color-ink: var(--corgi-ink);
+  --color-subtle: var(--corgi-gray-600);
+  --color-faint: var(--corgi-gray-500);
+  --color-line: var(--corgi-line);
+  --color-canvas: var(--corgi-canvas);
+  --color-surface: var(--corgi-surface);
+  --color-brand: var(--corgi-orange);
+  --color-brand-text: var(--corgi-orange-text);
+  --color-danger: var(--corgi-danger);
+  --color-success: var(--corgi-success);
+
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: var(--radius-field);
+  --radius-xl: var(--radius-control);
+  --radius-2xl: 20px;
+  --radius-card: var(--radius-card);
+
+  --text-body: var(--body-font-size);
+  --text-body--line-height: 1.5;
+  --text-body--letter-spacing: var(--body-tracking);
+  --text-label: var(--label-font-size);
+  --text-label--line-height: 20px;
+  --text-small: var(--small-font-size);
+  --text-small--line-height: 20px;
+
+  --shadow-card: var(--shadow-card);
+  --shadow-panel: var(--shadow-panel);
+}
+
+/* ── Base ─────────────────────────────────────────────────────────────────── */
+
+@layer base {
+  * { @apply border-line; }
+  html {
+    @apply bg-background font-sans text-foreground antialiased;
+    color-scheme: light;
+    -webkit-text-size-adjust: 100%;
+  }
+  body { font-size: 16px; line-height: 24px; overflow-x: clip; }
+  h1, h2, h3 { @apply font-heading font-medium text-ink; }
+  input, textarea { caret-color: var(--corgi-orange); }
+  button:not(:disabled), [role="button"]:not(:disabled), label { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--corgi-orange); outline-offset: 2px; }
+  ::selection { background: var(--corgi-orange-wash); color: var(--corgi-ink); }
+}
+
+/* ── Type ─────────────────────────────────────────────────────────────────── */
+
+@utility display {
+  font-size: var(--h1-font-size);
+  line-height: 1;
+  font-weight: 500;
+  letter-spacing: var(--h1-tracking);
+  color: var(--corgi-ink);
+  text-wrap: balance;
+}
+@utility panel-title {
+  font-size: var(--panel-title-size);
+  line-height: 1.1;
+  font-weight: 500;
+  letter-spacing: var(--h2-tracking);
+  color: var(--corgi-ink);
+  text-wrap: balance;
+}
+/* The italic serif accent Corgi sets inside a sans heading. */
+@utility serif-accent {
+  font-family: var(--font-serif);
+  font-size: 1.12em;               /* Instrument Serif runs small beside Geist */
+  line-height: 0;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  color: var(--corgi-orange);
+}
+@utility lede {
+  font-size: var(--body-large-font-size);
+  line-height: 1.2;
+  letter-spacing: var(--body-tracking);
+  color: var(--corgi-gray-600);
+  text-wrap: pretty;
+}
+@utility eyebrow {
+  font-size: var(--label-font-size);
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--corgi-gray-500);
+}
+@utility field-label {
+  display: block;
+  font-size: var(--label-font-size);
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--corgi-ink);
+}
+@utility small-print {
+  font-size: var(--small-font-size);
+  line-height: 20px;
+  color: var(--corgi-gray-500);
+  text-wrap: pretty;
+}
+@utility link {
+  color: var(--corgi-gray-500);
+  font-size: var(--label-font-size);
+  text-decoration-line: underline;
+  text-decoration-color: var(--corgi-line-strong);
+  text-underline-offset: 4px;
+  transition: color 0.15s, text-decoration-color 0.15s;
+  &:hover { color: var(--corgi-ink); text-decoration-color: currentColor; }
+}
+@utility link-brand {
+  color: var(--corgi-orange-text);
+  font-weight: 500;
+  text-decoration-line: underline;
+  text-decoration-color: color-mix(in srgb, var(--corgi-orange) 40%, transparent);
+  text-underline-offset: 4px;
+  &:hover { text-decoration-color: currentColor; }
+}
+
+/* ── Pressable button ─────────────────────────────────────────────────────────
+   A face sitting on a darker edge `--pressable-depth` below it. Pressing (or
+   being selected) drops the face onto the edge. Corgi builds this from a
+   wrapper plus ::before; a hard box-shadow draws the same edge on one element,
+   so shadcn's <Button> keeps working unchanged. */
+
+@utility pressable {
+  --face: var(--corgi-orange);
+  --face-hover: var(--corgi-orange-hover);
+  --face-active: var(--corgi-orange-active);
+  --edge: var(--corgi-orange-edge);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 37px;
+  margin-bottom: var(--pressable-depth);
+  padding: 8px 16px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  corner-shape: var(--corner-shape);
+  background: var(--face);
+  color: #fff;
+  font-size: var(--btn-font-size);
+  line-height: 1.2;
+  font-weight: 500;
+  letter-spacing: var(--btn-tracking);
+  white-space: nowrap;
+  user-select: none;
+  box-shadow: 0 var(--pressable-depth) 0 0 var(--edge);
+  transition: transform var(--press-ease), box-shadow var(--press-ease), background-color 0.15s;
+  &:hover { background: var(--face-hover); }
+  &:active, &[data-pressed] {
+    background: var(--face-active);
+    transform: translateY(var(--pressable-depth));
+    box-shadow: 0 0 0 0 var(--edge);
+  }
+  &:focus-visible { outline: none; box-shadow: 0 var(--pressable-depth) 0 0 var(--edge), var(--focus-ring); }
+  &:disabled, &[data-disabled] { opacity: 0.45; pointer-events: none; }
+}
+@utility pressable-white {
+  --face: var(--corgi-surface);
+  --face-hover: var(--corgi-canvas);
+  --face-active: var(--corgi-canvas);
+  --edge: var(--corgi-line);
+  color: var(--corgi-ink);
+  border-color: var(--corgi-line);
+}
+@utility pressable-ink {
+  --face: var(--corgi-ink);
+  --face-hover: var(--corgi-ink-hover);
+  --face-active: var(--corgi-ink-hover);
+  --edge: var(--corgi-ink-edge);
+  color: #fff;
+}
+@utility pressable-sm {
+  min-height: 31px;
+  padding: 5px 12px;
+  font-size: var(--label-font-size);
+  border-radius: var(--radius-field);
+}
+@utility pressable-lg {
+  min-height: 44px;
+  padding: 10px 20px;
+  font-size: var(--body-large-font-size);
+}
+
+/* ── Surfaces ─────────────────────────────────────────────────────────────── */
+
+/* Corgi's quote panel: grey shell, white sheet for the fields, grey tray for actions. */
+@utility panel {
+  display: flex;
+  flex-direction: column;
+  overflow: clip;
+  border-radius: var(--radius-card);
+  corner-shape: var(--corner-shape);
+  background: var(--corgi-canvas);
+  box-shadow: var(--shadow-panel);
+}
+@utility panel-head { position: relative; min-height: 120px; padding: 24px var(--gutter); }
+@utility panel-sheet {
+  background: var(--corgi-surface);
+  border-radius: var(--radius-card);
+  corner-shape: var(--corner-shape);
+  box-shadow: var(--shadow-sheet);
+  padding: 24px var(--gutter);
+}
+@utility panel-tray { padding: 20px var(--gutter) 20px; }
+
+/* Corgi's content card: white, hairline border, soft glow. */
+@utility card {
+  background: var(--corgi-surface);
+  border: 1px solid var(--corgi-line);
+  border-radius: var(--radius-card);
+  corner-shape: var(--corner-shape);
+  box-shadow: var(--shadow-card);
+}
+/* Quiet inset block inside a sheet (notes, inline editors). */
+@utility well {
+  background: var(--corgi-canvas);
+  border-radius: var(--radius-control);
+  corner-shape: var(--corner-shape);
+}
+/* Dark section, as in "Our Unique Advantage". */
+@utility surface-dark {
+  background: var(--corgi-dark);
+  color: #d9d9d9;
+}
+@utility tag {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 2px 8px;
+  border: 1px solid var(--corgi-line);
+  border-radius: var(--radius-field);
+  background: var(--corgi-canvas);
+  font-size: var(--small-font-size);
+  line-height: 16px;
+  font-weight: 500;
+  color: var(--corgi-ink);
+}
+@utility hairline { border-color: var(--corgi-line); }
+/* Top navigation bar: white, hairline underneath. */
+@utility nav-bar { background: var(--corgi-surface); }
+
+/* ── Form controls ────────────────────────────────────────────────────────── */
+
+@utility field {
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 12px;
+  border: 1px solid var(--corgi-line);
+  border-radius: var(--radius-field);
+  corner-shape: var(--corner-shape);
+  background: var(--corgi-surface);
+  color: var(--corgi-ink);
+  font-size: 16px;
+  line-height: 24px;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  &::placeholder { color: var(--corgi-gray-400); }
+  &:focus-visible { border-color: var(--corgi-orange); box-shadow: var(--focus-ring); }
+  &[aria-invalid="true"] { border-color: var(--corgi-danger); box-shadow: var(--danger-ring); }
+  &:disabled { background: var(--corgi-canvas); opacity: 0.6; }
+}
+@utility field-prefix { padding-left: 26px; }
+
+@utility tick {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--corgi-line-strong);
+  border-radius: 6px;
+  background: var(--corgi-surface);
+  color: #fff;
+  transition: background-color 0.15s, border-color 0.15s;
+  &[data-checked] { background: var(--corgi-orange); border-color: var(--corgi-orange); }
+  &:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+  &[aria-invalid="true"] { border-color: var(--corgi-danger); }
+}
+@utility tick-round { border-radius: 999px; }
+
+/* Choice card: a white pressable that stays pressed down while selected,
+   as on Corgi's own quote form. */
+@utility choice {
+  --edge: var(--corgi-line);
+  display: flex;
+  gap: 12px;
+  padding: 14px 16px;
+  margin-bottom: var(--pressable-depth);
+  border: 1px solid var(--corgi-line);
+  border-radius: var(--radius-control);
+  corner-shape: var(--corner-shape);
+  background: var(--corgi-surface);
+  box-shadow: 0 var(--pressable-depth) 0 0 var(--edge);
+  transition: transform var(--press-ease), box-shadow var(--press-ease), border-color 0.15s, background-color 0.15s;
+  &:hover { background: #fcfcfc; }
+  &:active { transform: translateY(var(--pressable-depth)); box-shadow: 0 0 0 0 var(--edge); }
+  &:has([role="radio"][data-checked], [role="checkbox"][data-checked]) {
+    --edge: var(--corgi-orange-edge);
+    border-color: var(--corgi-orange);
+    background: color-mix(in srgb, var(--corgi-orange) 5%, white);
+    transform: translateY(calc(var(--pressable-depth) / 2));
+    box-shadow: 0 calc(var(--pressable-depth) / 2) 0 0 var(--edge);
+  }
+  &:has(:focus-visible) { outline: 2px solid var(--corgi-orange); outline-offset: 2px; }
+}
+
+/* ── Notices ──────────────────────────────────────────────────────────────── */
+
+@utility notice {
+  display: flex;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--corgi-line);
+  border-radius: var(--radius-control);
+  corner-shape: var(--corner-shape);
+  background: var(--corgi-canvas);
+  font-size: var(--label-font-size);
+  line-height: 20px;
+  color: var(--corgi-ink);
+}
+@utility notice-error { background: var(--corgi-danger-wash); border-color: color-mix(in srgb, var(--corgi-danger) 35%, white); }
+@utility notice-success { background: var(--corgi-success-wash); border-color: color-mix(in srgb, var(--corgi-success) 30%, white); }
+@utility notice-icon { color: var(--corgi-gray-500); }
+@utility notice-icon-error { color: var(--corgi-danger); }
+@utility notice-icon-success { color: var(--corgi-success); }
+@utility error-text { font-size: var(--label-font-size); line-height: 20px; font-weight: 500; color: var(--corgi-danger); }
+
+/* ── Progress ─────────────────────────────────────────────────────────────── */
+
+@utility progress-seg {
+  height: 4px;
+  flex: 1;
+  border-radius: 999px;
+  background: var(--corgi-line);
+  &[data-done] { background: var(--corgi-orange); }
+}
+
+/* ── Rails ────────────────────────────────────────────────────────────────────
+   Corgi's blueprint grid: vertical hairlines on the content edges, horizontal
+   ones running the full width of the window. */
+
+@utility rails {
+  position: relative;
+  width: min(var(--frame), calc(100vw - var(--gutter) * 2));
+  margin-inline: auto;
+  background:
+    linear-gradient(var(--corgi-line), var(--corgi-line)) left / 1px 100% no-repeat,
+    linear-gradient(var(--corgi-line), var(--corgi-line)) right / 1px 100% no-repeat;
+}
+@utility rule-top {
+  position: relative;
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 100vw;
+    height: 1px;
+    translate: -50% 0;
+    background: var(--corgi-line);
+    pointer-events: none;
+  }
+}
+@utility rule-bottom {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: 100vw;
+    height: 1px;
+    translate: -50% 0;
+    background: var(--corgi-line);
+    pointer-events: none;
+  }
+}
+
+/* ── Mist ─────────────────────────────────────────────────────────────────────
+   A CSS cloud bank behind the top of the page, fading into the canvas the way
+   Corgi's sky photo does (transparent 72% → canvas 95%). Drawn with gradients,
+   not their image. */
+
+@utility mist {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 560px;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  background:
+    linear-gradient(to bottom, rgb(246 246 246 / 0) 55%, var(--corgi-canvas) 95%),
+    linear-gradient(to bottom, #dfe5ea 0%, #eef0f1 45%, var(--corgi-canvas) 100%);
+  &::before, &::after {
+    content: "";
+    position: absolute;
+    inset: -20% -10% 10%;
+    filter: blur(28px);
+    background:
+      radial-gradient(38% 22% at 18% 34%, rgb(255 255 255 / 0.95), transparent 70%),
+      radial-gradient(30% 18% at 40% 22%, rgb(255 255 255 / 0.8), transparent 70%),
+      radial-gradient(34% 20% at 78% 30%, rgb(255 255 255 / 0.95), transparent 70%),
+      radial-gradient(26% 16% at 62% 52%, rgb(255 255 255 / 0.85), transparent 70%),
+      radial-gradient(40% 18% at 8% 62%, rgb(255 255 255 / 0.7), transparent 70%),
+      radial-gradient(36% 16% at 94% 60%, rgb(255 255 255 / 0.75), transparent 70%);
+  }
+  &::after {
+    filter: blur(10px);
+    opacity: 0.6;
+    background:
+      radial-gradient(14% 8% at 24% 30%, #fff, transparent 70%),
+      radial-gradient(12% 7% at 72% 26%, #fff, transparent 70%),
+      radial-gradient(18% 6% at 52% 46%, rgb(214 222 228 / 0.9), transparent 70%),
+      radial-gradient(16% 6% at 86% 44%, rgb(214 222 228 / 0.8), transparent 70%);
+    animation: mist-drift 40s ease-in-out infinite alternate;
+  }
+}
+
+/* ── Halftone ─────────────────────────────────────────────────────────────────
+   Corgi's stippled illustrations, done in CSS. Any source (an image url or a
+   gradient in --halftone-src) is turned grey, multiplied with a dot screen and
+   thresholded with contrast(), so darker areas grow bigger dots. The result is
+   inked in --halftone-ink and multiplied onto whatever is behind it. */
+
+@utility halftone {
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+  isolation: isolate;
+  overflow: hidden;
+  mix-blend-mode: multiply;
+  /* Ink: screen turns black dots into the ink colour and leaves white white. */
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--halftone-ink);
+    mix-blend-mode: screen;
+    pointer-events: none;
+  }
+}
+@utility halftone-render {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  filter: contrast(24) grayscale(1);
+  /* the source picture */
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--halftone-src);
+    background-size: cover;
+    background-position: center;
+    animation: var(--halftone-motion, none);
+  }
+  /* the dot screen, rotated 45° like print */
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -50%;
+    background: radial-gradient(closest-side, #000 0%, #fff 100%) 0 0 / var(--halftone-cell) var(--halftone-cell);
+    mix-blend-mode: multiply;
+    rotate: 45deg;
+  }
+}
+/* A lit sphere: the default subject when there is no picture. */
+@utility halftone-sphere {
+  border-radius: 50%;
+  --halftone-src: radial-gradient(circle at 34% 30%, #fff 0%, #fff 12%, #c4c4c4 40%, #8a8a8a 70%, #5a5a5a 84%, #fff 85%);
+}
+@utility halftone-spin { --halftone-motion: halftone-orbit 2.4s ease-in-out infinite alternate; }
+
+/* ── Motion ───────────────────────────────────────────────────────────────── */
+
+@utility rise {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(var(--i, 0) * 40ms);
+  }
+}
+
+@keyframes rise { from { opacity: 0; transform: translateY(12px); filter: blur(3px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes mist-drift { from { transform: translateX(-2%); } to { transform: translateX(2%); } }
+@keyframes halftone-orbit { from { transform: translate(-8%, 4%) scale(1.04); } to { transform: translate(8%, -4%) scale(1.04); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
