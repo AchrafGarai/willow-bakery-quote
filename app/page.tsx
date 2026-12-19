@@ -6,14 +6,13 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { defineStepper } from "@stepperize/react";
 import { z } from "zod";
 import { ArrowLeft, ArrowRight, LoaderCircle } from "lucide-react";
-import { Accented, BusyPanel, Halftone, Notice, Rows } from "@/components/bits";
+import { Accented, BusyPanel, Halftone, Notice, Rows, StepList } from "@/components/bits";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { AcceptView, DoneView, PayView, QuoteView } from "@/components/purchase";
 import { Question } from "@/components/question";
 import { display, gbp, questions, quotingQuestions, quotingSteps, testCard, willowAnswers, type QuestionDef, type Values } from "@/lib/data";
 import { rateQuote, takePayment, type Quote, type Receipt } from "@/lib/demo-api";
-import { cn } from "@/lib/utils";
 
 const { useStepper } = defineStepper([
   { id: "activity", title: "Business", heading: "What does your business *do*?", description: "Start with your trade. We'll ask for the details next." },
@@ -186,8 +185,11 @@ export default function Home() {
 
   if (!ready) return null;
 
-  const phase = quoteSteps.includes(id) ? quoteSteps : buySteps.includes(id) ? buySteps : null;
-  const phaseName = phase === quoteSteps ? "Get a quote" : "Buy cover";
+  const titleOf = (s: StepId) => stepper.steps.find((x) => x.id === s)!.title;
+  const groups = [
+    { name: "Get a quote", steps: quoteSteps.map((s) => ({ id: s, title: titleOf(s) })) },
+    { name: "Buy cover", steps: buySteps.map((s) => ({ id: s, title: titleOf(s) })) },
+  ];
   const control = form.control as unknown as Control;
   const firstName = ((values.contactName as string) || "").split(" ")[0];
   const needsQuote = buySteps.includes(id) || id === "done";
@@ -207,7 +209,6 @@ export default function Home() {
     primary = { label: busy === "pay" ? "Processing payment" : `Pay ${gbp(quote?.monthly ?? 0)}`, onClick: pay };
   }
 
-  const rise = (i: number) => ({ className: "rise", style: { "--i": i } as CSSProperties });
   const title = id === "done" && firstName ? `You're *covered*, ${firstName}` : stepper.current.heading;
 
   return (
@@ -221,21 +222,13 @@ export default function Home() {
         </div>
       </header>
 
-      <div className="rails pt-12 pb-10 sm:pt-20">
+      <div className="rails flow pt-12 pb-10 sm:pt-20">
+        <StepList groups={groups} current={id} />
+        <div className="rail-divider">
         <main key={id} className="rule-top rule-bottom">
           <div className="panel relative">
             <div className="panel-head pr-28">
-              {phase && (
-                <div {...rise(0)}>
-                  <p className="eyebrow">
-                    {phaseName} · Step {phase.indexOf(id) + 1} of {phase.length} · {stepper.current.title}
-                  </p>
-                  <div className="mt-3 flex max-w-60 gap-1" aria-hidden="true">
-                    {phase.map((s, i) => <span key={s} className="progress-seg" data-done={i <= phase.indexOf(id) ? "" : undefined} />)}
-                  </div>
-                </div>
-              )}
-              <h1 ref={heading} tabIndex={-1} className={cn("panel-title rise outline-none", phase && "mt-5")} style={{ "--i": 1 } as CSSProperties}>
+              <h1 ref={heading} tabIndex={-1} className="panel-title rise outline-none" style={{ "--i": 1 } as CSSProperties}>
                 <Accented text={title} />
               </h1>
               {stepper.current.description && <p className="lede rise mt-2" style={{ "--i": 2 } as CSSProperties}>{stepper.current.description}</p>}
@@ -366,6 +359,7 @@ export default function Home() {
             </fieldset>
           </div>
         </details>
+        </div>
       </div>
     </>
   );

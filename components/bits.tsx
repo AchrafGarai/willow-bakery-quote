@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, useEffect, useState, type CSSProperties, type ReactNode } from "react";
-import { AlertCircle, CheckCircle2, Info } from "lucide-react";
+import { AlertCircle, Check, CheckCircle2, Info } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /** CSS halftone (see `halftone` in app/theme.css). Pass `src` for a picture; without it, a lit sphere. */
@@ -88,5 +88,54 @@ export function PriceCard({ label, children }: { label: string; children: ReactN
       <p className="eyebrow">{label}</p>
       {children}
     </div>
+  );
+}
+
+type StepGroup = { name: string; steps: { id: string; title: string }[] };
+
+/** Where you are in the journey: a list beside the panel on wide screens, a bar above it on small ones. */
+export function StepList({ groups, current }: { groups: StepGroup[]; current: string }) {
+  const order = groups.flatMap((g) => g.steps.map((s) => s.id));
+  const at = order.indexOf(current);
+  const state = (id: string) => {
+    const i = order.indexOf(id);
+    return at === -1 || i < at ? "done" : i === at ? "current" : "upcoming";
+  };
+  const group = groups.find((g) => g.steps.some((s) => s.id === current));
+  const inGroup = group?.steps.findIndex((s) => s.id === current) ?? -1;
+
+  return (
+    <>
+      <nav aria-label="Progress" className="step-nav">
+        {groups.map((g) => (
+          <div key={g.name} className="step-group">
+            <p className="eyebrow mb-2">{g.name}</p>
+            <ol>
+              {g.steps.map((s, i) => {
+                const st = state(s.id);
+                return (
+                  <li key={s.id} className="step-item" data-state={st} aria-current={st === "current" ? "step" : undefined}>
+                    <span className="step-dot">{st === "done" ? <Check className="size-3" strokeWidth={3} aria-hidden="true" /> : i + 1}</span>
+                    {s.title}
+                    {st === "done" && <span className="sr-only"> (done)</span>}
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
+        ))}
+      </nav>
+
+      {group && (
+        <div className="step-compact">
+          <p className="eyebrow">
+            {group.name} · Step {inGroup + 1} of {group.steps.length} · {group.steps[inGroup].title}
+          </p>
+          <div className="mt-3 flex gap-1" aria-hidden="true">
+            {group.steps.map((s, i) => <span key={s.id} className="progress-seg" data-done={i <= inGroup ? "" : undefined} />)}
+          </div>
+        </div>
+      )}
+    </>
   );
 }
