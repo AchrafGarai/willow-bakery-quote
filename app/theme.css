@@ -357,6 +357,36 @@
   text-underline-offset: 4px;
   &:hover { text-decoration-color: currentColor; }
 }
+/* Reviewer toggle floating over the meadow: a solid glass pill so it stays
+   legible regardless of the illustration behind it. */
+@utility demo-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border: 1px solid var(--corgi-line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--corgi-surface) 92%, transparent);
+  color: var(--corgi-ink);
+  font-size: var(--label-font-size);
+  line-height: 20px;
+  font-weight: 500;
+  cursor: pointer;
+  list-style: none;
+  backdrop-filter: blur(12px) saturate(1.2);
+  -webkit-backdrop-filter: blur(12px) saturate(1.2);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px -14px rgb(0 0 0 / 0.22);
+  transition: background-color 0.15s, border-color 0.15s;
+  &::-webkit-details-marker { display: none; }
+  &:hover { background: var(--corgi-surface); border-color: var(--corgi-line-strong); }
+  &:focus-visible { outline: 2px solid var(--corgi-orange); outline-offset: 2px; }
+}
+@utility demo-caret {
+  width: 15px;
+  height: 15px;
+  transition: transform 0.18s ease;
+}
+details[open] .demo-caret { transform: rotate(180deg); }
 
 /* ── Pressable button ─────────────────────────────────────────────────────────
    A face sitting on a darker edge `--pressable-depth` below it. Pressing (or
