@@ -1,0 +1,985 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   CORGI SKIN
+   Every design decision for the app lives in this file: colour, type, shape,
+   depth, motion and the signature treatments (pressable buttons, rails, mist,
+   halftone). Components only name roles ("primary", "panel", "pressable"),
+   so changing a value here restyles the whole flow.
+
+   Values are measured from corgi.insure (Dec 2026). Their display faces
+   (heroHeading, f37Bolton, heroSerif) are licensed, so this skin uses free
+   look-alikes: Geist 500 with tight tracking, and Instrument Serif italic.
+   ───────────────────────────────────────────────────────────────────────── */
+
+:root {
+  /* Palette */
+  --corgi-orange: #ff5c00;
+  --corgi-orange-hover: #ff7d33;
+  --corgi-orange-active: #ff9d66;
+  --corgi-orange-edge: #cc4a00;      /* the darker "side" of a pressable button */
+  --corgi-orange-text: #c24400;      /* orange for small text, 4.9:1 on white */
+  --corgi-orange-wash: #ffdecc;      /* tinted fills, e.g. the upload drop zone */
+  --corgi-ink: #191919;              /* headings, body text, dark button */
+  --corgi-ink-hover: #333;
+  --corgi-ink-edge: #000;
+  --corgi-gray-700: #4a4a4a;         /* nav links, large body */
+  --corgi-gray-600: #4e4e4e;         /* hero subtitle */
+  --corgi-gray-500: #626262;         /* small print */
+  --corgi-gray-400: #858585;         /* placeholders */
+  --corgi-line: #e1e1e1;             /* every hairline, card border, rail */
+  --corgi-line-strong: #bdbdbd;
+  --corgi-canvas: #f6f6f6;           /* page and card shell */
+  --corgi-surface: #fff;
+  --corgi-dark: #2c2c2c;             /* dark sections */
+  --corgi-danger: #e5243b;
+  --corgi-danger-ring: #ff8092;
+  --corgi-danger-wash: #ffe9ec;
+  --corgi-success: #13804b;
+  --corgi-success-wash: #e3f5ea;
+
+  /* Shape */
+  --corner-shape: superellipse(1.6); /* Corgi's "smooth corner" */
+  --radius-control: 16px;            /* buttons */
+  --radius-field: 12px;              /* inputs, nav links, tags */
+  --radius-card: 24px;               /* cards and the quote panel */
+
+  /* Depth */
+  --pressable-depth: 4px;
+  --press-edge: 0 var(--pressable-depth) 0 0 var(--edge);
+  --press-ease: 75ms cubic-bezier(0.4, 0, 0.2, 1);
+  --shadow-card: 0 0 16px 0 rgb(25 25 25 / 0.05);
+  /* Soft, Tailwind-style layered shadow (between shadow-lg and shadow-xl, lighter),
+     with a faint ring so the panel edge still reads on the canvas. */
+  --shadow-panel: 0 0 0 1px rgb(25 25 25 / 0.04), 0 4px 6px -4px rgb(25 25 25 / 0.05), 0 16px 40px -12px rgb(25 25 25 / 0.12);
+  --shadow-sheet: 0 0 16px 0 rgb(25 25 25 / 0.06);
+  --focus-ring: 0 0 0 3px color-mix(in srgb, var(--corgi-orange) 50%, white);
+  --danger-ring: 0 0 0 3px var(--corgi-danger-ring);
+
+  /* Type scale (Corgi's own variables, mobile first) */
+  --h1-font-size: 36px;
+  --h1-tracking: -0.032em;
+  --h2-font-size: 28px;
+  --h2-tracking: -0.032em;
+  --panel-title-size: 28px;
+  --body-font-size: 14px;
+  --body-tracking: -0.015em;
+  --body-large-font-size: 18px;
+  --btn-font-size: 14px;
+  --btn-tracking: -0.015em;
+  --label-font-size: 14px;
+  --small-font-size: 12px;
+
+  /* Layout */
+  --frame: 960px;                    /* the whole flow; rails line up with it */
+  --step-nav: 232px;                 /* the step list to the left of the panel */
+  --gutter: 16px;
+
+  /* Treatments */
+  --halftone-ink: var(--brand-bright);
+  --halftone-cell: 5px;
+
+  /* Apple × Nothing iteration: grey cards on grey, ink actions, dot-matrix
+     numbers, lime tags, one gradient for the key figure. Overrides above. */
+  /* Signature green, leaning blue (emerald). As light as it can go while
+     white text still passes AA (4.6:1). */
+  --corgi-orange: #0a8a5f;
+  --corgi-orange-hover: #097a54;
+  --corgi-orange-active: #086d4b;
+  --corgi-orange-edge: #086d4b;
+  --corgi-orange-text: #087553;      /* green for text and links, 5.6:1 on white */
+  --corgi-orange-wash: #d9f5ea;
+  --brand-bright: #2ccf96;           /* decorative only: glows, dots */
+  --on-brand: #fff;                  /* text and icons on green */
+  --corgi-ink: #111;
+  --corgi-gray-600: #6e6e73;
+  --corgi-gray-500: #8a8a8e;
+  --corgi-line: rgb(0 0 0 / 0.07);
+  --corgi-canvas: #efefef;           /* grey card */
+  --page: #e5e5e5;                   /* behind the cards */
+  --lime: #d7f7b8;
+  /* Key card: deep greens under the text (white text ≥ 6:1), a brighter glow
+     drifting along the bottom-right, away from the copy. */
+  /* Sand at the top melting into green at the bottom, after the reference card. */
+  --highlight: linear-gradient(180deg, #3aa86e 0%, #2a9f66 55%, #1f9a62 100%);
+  /* Swirl, as in the portfolio orb: a blurred conic gradient turning slowly. */
+  --highlight-swirl:
+    radial-gradient(38% 45% at 82% 18%, rgb(255 210 160 / 0.9), transparent 70%),
+    radial-gradient(40% 40% at 92% 75%, rgb(190 240 120 / 0.75), transparent 70%),
+    radial-gradient(30% 30% at 60% 40%, rgb(255 236 190 / 0.35), transparent 70%);
+  /* Keeps the copy area dark so white text stays ≥ 5:1 while the swirl moves. */
+  /* A light, even veil: keeps white text ≥ 4.5:1 from the sandy top down. */
+  --highlight-scrim: linear-gradient(100deg, rgb(10 70 40 / 0.38) 0%, rgb(10 70 40 / 0.3) 45%, rgb(10 70 40 / 0) 75%);
+  --radius-control: 999px;
+  --radius-field: 14px;
+  --radius-card: 40px;
+  --pressable-depth: 0px;           /* flat: no Corgi edge */
+  --press-edge: none;
+  --shadow-panel: none;
+  --shadow-sheet: none;
+  --halftone-cell: 4px;
+
+  /* Illustrated headers: smaller titles, room for the art. */
+  --head-height: 210px;
+  --head-halftone: none;
+  --title-size: 24px;
+  --lede-size: 15px;
+  --radius-choice: 18px;
+
+  /* Glow-card iteration: neutral greys for every control, colour only as a
+     soft glow cropped inside cards, clean grotesk type, round white cards. */
+  /* Light green + lime combo instead of graphite/yellow, after the
+     reference: lime button with deep forest-green ink, mint/lime glows. */
+  --corgi-orange: #c6f56a;            /* primary button: bright lime, forest-green text */
+  --corgi-orange-hover: #d2f983;
+  --corgi-orange-active: #b3e451;
+  --corgi-orange-edge: #8fc23c;
+  --corgi-orange-text: #177a4e;       /* deep green for small text, links and focus, AA on white */
+  --corgi-orange-wash: #e8f9dc;
+  --brand-bright: #c6f56a;
+  --on-brand: #0e3b2c;
+  --corgi-ink: #141414;
+  --corgi-gray-600: #6e6e73;
+  --corgi-gray-500: #a1a1a6;
+  --corgi-line: rgb(0 0 0 / 0.07);
+  --corgi-canvas: #fafafa;             /* subtle neutral gray card shell */
+  --page: #f6f6f6;                     /* subtle neutral gray page behind the cards */
+  --radius-card: 32px;
+  --radius-field: 14px;
+  --radius-choice: 20px;
+  --shadow-panel: 0 1px 2px rgb(0 0 0 / 0.03), 0 24px 60px -32px rgb(0 0 0 / 0.14);
+  --shadow-sheet: 0 1px 2px rgb(0 0 0 / 0.04), 0 10px 30px -18px rgb(0 0 0 / 0.14);
+  --head-height: 170px;
+  --title-size: 30px;
+  /* Secondary copy reads a touch smaller overall: descriptions, hints,
+     labels and small print; headings, inputs and buttons keep their sizes. */
+  --lede-size: 14px;
+  --label-font-size: 13px;
+  --small-font-size: 11px;
+  /* glows: one warm default, a few sibling hues per step */
+  --glow-core: #79dfa4;               /* light green */
+  --glow-mid: #cdf474;                /* lime */
+  --glow-coral-core: #ff7a6b;
+  --glow-coral-mid: #ffc4a8;
+  --glow-mint-core: #3fcf9a;
+  --glow-mint-mid: #b9efcf;
+  --glow-lilac-core: #8f8cff;
+  --glow-lilac-mid: #cfd2ff;
+  --glow:
+    radial-gradient(46% 85% at 80% 108%, var(--glow-core) 0%, color-mix(in srgb, var(--glow-core) 55%, var(--glow-mid)) 30%, var(--glow-mid) 55%, color-mix(in srgb, var(--glow-mid) 25%, transparent) 78%, transparent 92%),
+    var(--corgi-canvas);
+  /* Price card: neutral gray, layered soft light (white sheen top-left and
+     top-right) with a hairline edge and a faint serif watermark. */
+  --highlight:
+    radial-gradient(120% 140% at 0% 0%, #ffffff 0%, rgb(255 255 255 / 0) 55%),
+    linear-gradient(150deg, #f8f8f8 0%, #ededed 100%);
+  --highlight-swirl: radial-gradient(42% 65% at 88% 6%, rgb(255 255 255 / 0.9), transparent 72%);
+  --highlight-scrim: none;
+  --highlight-ink: var(--corgi-ink);
+
+  /* shadcn roles → Corgi */
+  --background: var(--page);
+  --foreground: var(--corgi-ink);
+  --card: var(--corgi-surface);
+  --card-foreground: var(--corgi-ink);
+  --popover: var(--corgi-surface);
+  --popover-foreground: var(--corgi-ink);
+  --primary: var(--corgi-orange);
+  --primary-foreground: #fff;
+  --secondary: var(--corgi-surface);
+  --secondary-foreground: var(--corgi-ink);
+  --muted: var(--corgi-canvas);
+  --muted-foreground: var(--corgi-gray-600);
+  --accent: var(--corgi-orange);
+  --accent-foreground: var(--corgi-ink);
+  --destructive: var(--corgi-danger);
+  --border: var(--corgi-line);
+  --input: var(--corgi-line);
+  --ring: var(--corgi-orange);
+  --radius: 0.75rem;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --h1-font-size: 48px;
+    --h2-font-size: 40px;
+    --panel-title-size: 32px;
+    --body-font-size: 16px;
+    --btn-font-size: 16px;
+    --gutter: 24px;
+  }
+}
+@media (min-width: 1024px) {
+  :root {
+    --h1-font-size: 60px;
+    --h2-font-size: 48px;
+    --body-large-font-size: 20px;
+  }
+}
+
+@theme inline {
+  --font-sans: var(--font-source-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-heading: var(--font-source-serif), Georgia, serif;
+  --font-serif: var(--font-sans);
+  --font-dot: var(--font-source-sans);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* Named roles for the screens */
+  --color-ink: var(--corgi-ink);
+  --color-subtle: var(--corgi-gray-600);
+  --color-faint: var(--corgi-gray-500);
+  --color-line: var(--corgi-line);
+  --color-canvas: var(--corgi-canvas);
+  --color-surface: var(--corgi-surface);
+  --color-brand: var(--corgi-orange-text);
+  --color-brand-text: var(--corgi-orange-text);
+  --color-danger: var(--corgi-danger);
+  --color-success: var(--corgi-success);
+
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: var(--radius-field);
+  --radius-xl: var(--radius-control);
+  --radius-2xl: 20px;
+  --radius-card: var(--radius-card);
+
+  --text-body: var(--body-font-size);
+  --text-body--line-height: 1.5;
+  --text-body--letter-spacing: var(--body-tracking);
+  --text-label: var(--label-font-size);
+  --text-label--line-height: 20px;
+  --text-small: var(--small-font-size);
+  --text-small--line-height: 20px;
+
+  --shadow-card: var(--shadow-card);
+  --shadow-panel: var(--shadow-panel);
+}
+
+/* ── Base ─────────────────────────────────────────────────────────────────── */
+
+@layer base {
+  * { @apply border-line; }
+  html {
+    @apply bg-background font-sans text-foreground antialiased;
+    color-scheme: light;
+    -webkit-text-size-adjust: 100%;
+  }
+  body { font-size: 16px; line-height: 24px; overflow-x: clip; }
+  h1, h2, h3 { @apply font-heading font-medium text-ink; }
+  input, textarea { caret-color: var(--corgi-orange); }
+  button:not(:disabled), [role="button"]:not(:disabled), label { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--corgi-orange); outline-offset: 2px; }
+  ::selection { background: var(--corgi-orange-wash); color: var(--corgi-ink); }
+}
+
+/* ── Type ─────────────────────────────────────────────────────────────────── */
+
+/* Nothing-style dot-matrix figures (prices, references). */
+@utility display {
+  font-family: var(--font-heading);
+  font-size: var(--h1-font-size);
+  line-height: 1;
+  font-weight: 500;
+  letter-spacing: var(--h1-tracking);
+  color: var(--corgi-ink);
+  text-wrap: balance;
+}
+@utility panel-title {
+  font-family: var(--font-heading);
+  font-size: var(--title-size, var(--panel-title-size));
+  line-height: 1.05;
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  color: var(--corgi-ink);
+  text-wrap: balance;
+}
+/* The *starred* words: Apple-style two-tone heading, second tone grey. */
+/* Highlighted words: IBM Plex Serif italic against Plex Sans. */
+@utility serif-accent { font-style: normal; color: inherit; }
+@utility lede {
+  font-size: var(--lede-size, var(--body-large-font-size));
+  line-height: 1.3;
+  letter-spacing: var(--body-tracking);
+  color: var(--corgi-gray-600);
+  text-wrap: pretty;
+}
+@utility eyebrow {
+  font-family: var(--font-heading);
+  font-size: var(--label-font-size);
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--corgi-gray-500);
+}
+@utility field-label {
+  display: block;
+  font-size: var(--label-font-size);
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--corgi-ink);
+}
+@utility small-print {
+  font-size: var(--small-font-size);
+  line-height: 20px;
+  color: var(--corgi-gray-500);
+  text-wrap: pretty;
+}
+@utility link {
+  color: var(--corgi-gray-500);
+  font-size: var(--label-font-size);
+  text-decoration-line: underline;
+  text-decoration-color: var(--corgi-line-strong);
+  text-underline-offset: 4px;
+  transition: color 0.15s, text-decoration-color 0.15s;
+  &:hover { color: var(--corgi-ink); text-decoration-color: currentColor; }
+}
+@utility link-brand {
+  color: var(--corgi-orange-text);
+  font-weight: 500;
+  text-decoration-line: underline;
+  text-decoration-color: color-mix(in srgb, var(--corgi-orange) 40%, transparent);
+  text-underline-offset: 4px;
+  &:hover { text-decoration-color: currentColor; }
+}
+
+/* ── Pressable button ─────────────────────────────────────────────────────────
+   A face sitting on a darker edge `--pressable-depth` below it. Pressing (or
+   being selected) drops the face onto the edge. Corgi builds this from a
+   wrapper plus ::before; a hard box-shadow draws the same edge on one element,
+   so shadcn's <Button> keeps working unchanged. */
+
+@utility pressable {
+  --face: var(--corgi-orange);
+  --face-hover: var(--corgi-orange-hover);
+  --face-active: var(--corgi-orange-active);
+  --edge: var(--corgi-orange-edge);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 37px;
+  margin-bottom: var(--pressable-depth);
+  padding: 8px 16px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  corner-shape: var(--corner-shape);
+  background: var(--face);
+  background-image: var(--press-sheen);
+  color: var(--on-brand);
+  font-size: var(--btn-font-size);
+  line-height: 1.2;
+  font-weight: 500;
+  letter-spacing: var(--btn-tracking);
+  white-space: nowrap;
+  user-select: none;
+  /* Soft 3D on the lime face: a gentle top highlight and bottom shade for
+     the bevel, plus a low, neutral-green shadow underneath (no lime halo). */
+  --press-inner:
+    inset 0 1px 0 rgb(255 255 255 / 0.55),
+    inset 0 -1px 1px rgb(55 105 20 / 0.16);
+  --press-sheen: linear-gradient(180deg, rgb(255 255 255 / 0.18) 0%, rgb(255 255 255 / 0) 50%, rgb(45 95 20 / 0.06) 100%);
+  --press-shadow: 0 1px 2px rgb(25 55 12 / 0.16), 0 2px 5px rgb(25 55 12 / 0.08), 0 8px 16px -8px rgb(25 55 12 / 0.22);
+  box-shadow: var(--press-inner), var(--press-shadow), var(--press-edge);
+  transition: transform var(--press-ease), box-shadow var(--press-ease), background-color 0.15s;
+  &:hover { background-color: var(--face-hover); }
+  &:active, &[data-pressed] {
+    background-color: var(--face-active);
+    transform: translateY(max(1px, var(--pressable-depth)));
+    box-shadow: var(--press-inner), 0 1px 2px rgb(30 70 20 / 0.14);
+  }
+  &:focus-visible { outline: none; box-shadow: var(--press-inner), var(--press-shadow), var(--press-edge), var(--focus-ring); }
+  &:disabled, &[data-disabled] { opacity: 0.45; pointer-events: none; }
+}
+@utility pressable-white {
+  --face: var(--corgi-surface);
+  --face-hover: var(--corgi-canvas);
+  --face-active: var(--corgi-canvas);
+  --edge: var(--corgi-line);
+  --press-inner: inset 0 1px 0 rgb(255 255 255 / 0.7), inset 0 0 0 1px rgb(0 0 0 / 0.03);
+  --press-sheen: none;
+  --press-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 4px 10px -6px rgb(0 0 0 / 0.08);
+  color: var(--corgi-ink);
+  border-color: var(--corgi-line);
+}
+@utility pressable-ink {
+  --face: var(--corgi-ink);
+  --face-hover: var(--corgi-ink-hover);
+  --face-active: var(--corgi-ink-hover);
+  --edge: var(--corgi-ink-edge);
+  --press-inner:
+    inset 0 1px 0 rgb(255 255 255 / 0.24),
+    inset 0 0 0 1px rgb(255 255 255 / 0.1),
+    inset 0 -1px 0 rgb(0 0 0 / 0.3),
+    inset 0 0 14px rgb(255 255 255 / 0.08);
+  --press-sheen: linear-gradient(180deg, rgb(255 255 255 / 0.14) 0%, rgb(255 255 255 / 0) 55%, rgb(0 0 0 / 0.18) 100%);
+  --press-shadow: 0 1px 2px rgb(0 0 0 / 0.18), 0 4px 10px -2px rgb(0 0 0 / 0.22), 0 12px 22px -12px rgb(0 0 0 / 0.3);
+  color: #fff;
+}
+@utility pressable-sm {
+  min-height: 31px;
+  padding: 5px 12px;
+  font-size: var(--label-font-size);
+  border-radius: var(--radius-field);
+}
+@utility pressable-lg {
+  min-height: 44px;
+  padding: 10px 20px;
+  font-size: var(--body-large-font-size);
+}
+
+/* ── Surfaces ─────────────────────────────────────────────────────────────── */
+
+/* Corgi's quote panel: grey shell, white sheet for the fields, grey tray for actions. */
+@utility panel {
+  display: flex;
+  flex-direction: column;
+  overflow: clip;
+  border-radius: var(--radius-card);
+  corner-shape: var(--corner-shape);
+  background: var(--corgi-canvas);
+  box-shadow: var(--shadow-panel);
+}
+/* Step header: a soft colour glow rising from the bottom-right, cropped by
+   the white sheet below it, with the step's small white icon sitting in it. */
+@utility panel-head {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: var(--head-height, 120px);
+  padding: 24px var(--gutter) 28px;
+  & > :not(.absolute) { position: relative; z-index: 1; max-width: 62%; }
+  & .halftone { display: var(--head-halftone, block); }
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -24px;
+    background: var(--glow);
+    filter: blur(16px);
+    pointer-events: none;
+  }
+  & .head-icon {
+    position: absolute;
+    right: 16%;
+    bottom: 34px;
+    z-index: 1;
+    width: 44px;
+    height: 44px;
+    color: #0d4632;
+    stroke-width: 2.6;
+    filter: drop-shadow(0 1px 3px rgb(255 255 255 / 0.35));
+  }
+  @media (width < 40rem) { & .head-icon { right: 10%; width: 36px; height: 36px; } }
+  &[data-step="premises"] { --glow-core: var(--glow-coral-core); --glow-mid: var(--glow-coral-mid); }
+  &[data-step="cover"] { --glow-core: var(--glow-mint-core); --glow-mid: var(--glow-mint-mid); }
+  &[data-step="check"], &[data-step="quote"], &[data-step="accept"] { --glow-core: var(--glow-lilac-core); --glow-mid: var(--glow-lilac-mid); }
+}
+@utility panel-sheet {
+  /* each block of content gets a hairline above it */
+  & section + section, & .highlight + section, & .notice + section {
+    border-top: 1px solid var(--corgi-line);
+    padding-top: 24px;
+  }
+  background: var(--corgi-surface);
+  border-radius: var(--radius-card);
+  corner-shape: var(--corner-shape);
+  box-shadow: var(--shadow-sheet);
+  padding: 24px var(--gutter);
+}
+@utility panel-tray { padding: 20px var(--gutter) 20px; }
+
+/* Corgi's content card: white, hairline border, soft glow. */
+@utility card {
+  background: var(--corgi-surface);
+  border: 1px solid var(--corgi-line);
+  border-radius: var(--radius-card);
+  corner-shape: var(--corner-shape);
+  box-shadow: var(--shadow-card);
+}
+/* Quiet inset block inside a sheet (notes, inline editors). */
+@utility well {
+  background: var(--corgi-canvas);
+  border-radius: var(--radius-control);
+  corner-shape: var(--corner-shape);
+}
+/* Key figure: the one coloured area, white text on a soft gradient. */
+@utility highlight {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgb(0 0 0 / 0.055);
+  border-radius: 32px;
+  corner-shape: var(--corner-shape);
+  background: var(--highlight);
+  color: var(--highlight-ink, #fff);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.85);
+  & > * { position: relative; z-index: 1; }
+  & > .price-mark {
+    position: absolute;
+    right: 16px;
+    bottom: -0.16em;
+    z-index: 0;
+    font-family: var(--font-heading);
+    font-size: clamp(120px, 16vw, 200px);
+    line-height: 0.8;
+    font-weight: 500;
+    color: var(--corgi-ink);
+    opacity: 0.055;
+    pointer-events: none;
+    user-select: none;
+  }
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -30%;
+    background: var(--highlight-swirl);
+    filter: blur(30px);
+    animation: highlight-float 12s ease-in-out infinite alternate;
+    pointer-events: none;
+  }
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--highlight-scrim);
+    pointer-events: none;
+  }
+  & .eyebrow, & .display, & .lede, & .panel-title { color: var(--highlight-ink, #fff); }
+  & .eyebrow { color: var(--corgi-gray-600); }
+}
+/* Dark section, as in "Our Unique Advantage". */
+@utility surface-dark {
+  background: var(--corgi-dark);
+  color: #d9d9d9;
+}
+@utility tag {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 2px 8px;
+  border: 1px solid var(--corgi-line);
+  border-radius: 999px;
+  border-color: transparent;
+  background: var(--lime);
+  color: var(--on-brand);
+  font-size: var(--small-font-size);
+  line-height: 16px;
+  font-weight: 500;
+  color: var(--corgi-ink);
+}
+@utility hairline { border-color: var(--corgi-line); }
+/* Top navigation: a small floating pill, centred at the top of the page. */
+@utility nav-bar {
+  position: fixed;
+  top: calc(12px + env(safe-area-inset-top, 0px));
+  left: 50%;
+  translate: -50% 0;
+  z-index: 50;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100vw - 24px);
+  padding: 6px 14px 6px 12px;
+  border: 1px solid var(--corgi-line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--corgi-surface) 88%, transparent);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 10px 28px -14px rgb(0 0 0 / 0.2);
+  white-space: nowrap;
+  & .nav-brand {
+    font-family: var(--font-heading);
+    color: var(--corgi-ink);
+    font-size: 18px;
+    line-height: 1;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+  & .nav-meta {
+    overflow: hidden;
+    max-width: 44vw;
+    color: var(--corgi-gray-500);
+    font-size: var(--small-font-size);
+    text-overflow: ellipsis;
+  }
+}
+
+/* ── Form controls ────────────────────────────────────────────────────────── */
+
+@utility field {
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 12px;
+  border: 1px solid var(--corgi-line);
+  border-radius: var(--radius-field);
+  corner-shape: var(--corner-shape);
+  background: var(--corgi-surface);
+  color: var(--corgi-ink);
+  font-size: 16px;
+  line-height: 24px;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  &::placeholder { color: var(--corgi-gray-400); }
+  &:focus-visible { border-color: var(--corgi-orange); box-shadow: var(--focus-ring); }
+  &[aria-invalid="true"] { border-color: var(--corgi-danger); box-shadow: var(--danger-ring); }
+  &:disabled { background: var(--corgi-canvas); opacity: 0.6; }
+}
+@utility field-prefix { padding-left: 26px; }
+
+@utility tick {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--corgi-line-strong);
+  border-radius: 6px;
+  background: var(--corgi-surface);
+  color: var(--on-brand);
+  transition: background-color 0.15s, border-color 0.15s;
+  &[data-checked] { background: var(--corgi-orange); border-color: var(--corgi-orange); }
+  &:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+  &[aria-invalid="true"] { border-color: var(--corgi-danger); }
+}
+@utility tick-round { border-radius: 999px; }
+
+/* Choice card: a white pressable that stays pressed down while selected,
+   as on Corgi's own quote form. */
+@utility choice {
+  --edge: var(--corgi-line);
+  display: flex;
+  gap: 12px;
+  padding: 14px 16px;
+  margin-bottom: var(--pressable-depth);
+  border: 1px solid var(--corgi-line);
+  border-radius: var(--radius-choice, var(--radius-control));
+  corner-shape: var(--corner-shape);
+  background: var(--corgi-surface);
+  box-shadow: 0 var(--pressable-depth) 0 0 var(--edge);
+  transition: transform var(--press-ease), box-shadow var(--press-ease), border-color 0.15s, background-color 0.15s;
+  &:hover { background: #fcfcfc; }
+  &:active { transform: translateY(var(--pressable-depth)); box-shadow: 0 0 0 0 var(--edge); }
+  &:has([role="radio"][data-checked], [role="checkbox"][data-checked]) {
+    border-color: color-mix(in srgb, var(--corgi-orange) 30%, var(--corgi-surface));
+    background: color-mix(in srgb, var(--corgi-orange) 4%, white);
+  }
+  &:has(:focus-visible) { outline: 2px solid var(--corgi-orange); outline-offset: 2px; }
+}
+
+/* ── Notices ──────────────────────────────────────────────────────────────── */
+
+@utility notice {
+  display: flex;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--corgi-line);
+  border-radius: var(--radius-field);
+  corner-shape: var(--corner-shape);
+  background: var(--corgi-canvas);
+  font-size: var(--label-font-size);
+  line-height: 20px;
+  color: var(--corgi-ink);
+}
+@utility notice-error { background: var(--corgi-danger-wash); border-color: color-mix(in srgb, var(--corgi-danger) 35%, white); }
+@utility notice-success { background: var(--corgi-success-wash); border-color: color-mix(in srgb, var(--corgi-success) 30%, white); }
+@utility notice-icon { color: var(--corgi-gray-500); }
+@utility notice-icon-error { color: var(--corgi-danger); }
+@utility notice-icon-success { color: var(--corgi-success); }
+@utility error-text { font-size: var(--label-font-size); line-height: 20px; font-weight: 500; color: var(--corgi-danger); }
+
+/* ── Progress ─────────────────────────────────────────────────────────────── */
+
+/* Step list: sits beside the panel on wide screens; a compact bar above it on small ones. */
+@utility flow {
+  display: grid;
+  gap: 24px;
+  @media (min-width: 1024px) {
+    grid-template-columns: var(--step-nav) minmax(0, 1fr);
+    gap: 0;
+  }
+}
+@utility step-nav {
+  display: none;
+  @media (min-width: 1024px) {
+    display: block;
+    position: sticky;
+    top: 32px;
+    align-self: start;
+    padding: 8px var(--gutter);
+  }
+}
+@utility step-compact {
+  position: fixed;
+  left: 50%;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  z-index: 40;
+  width: min(calc(100vw - var(--gutter) * 2), 30rem);
+  padding: 10px 16px 12px;
+  translate: -50% 0;
+  border: 1px solid var(--corgi-line);
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--corgi-surface) 88%, transparent);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.04), 0 16px 40px -16px rgb(0 0 0 / 0.22);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  & > p { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  @media (min-width: 1024px) { display: none; }
+}
+@utility step-group {
+  & + & { margin-top: 28px; }
+}
+@utility step-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 0;
+  font-size: var(--label-font-size);
+  line-height: 20px;
+  color: var(--corgi-gray-400);
+  &[data-state="done"] { color: var(--corgi-gray-600); }
+  &[data-state="current"] { color: var(--corgi-ink); font-weight: 500; }
+  /* connector to the next step */
+  &:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    left: 10px;
+    top: 31px;
+    bottom: -7px;
+    width: 1px;
+    background: var(--corgi-line);
+  }
+  &[data-state="done"]:not(:last-child)::after { background: var(--corgi-orange); }
+}
+@utility step-dot {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 21px;
+  height: 21px;
+  border: 1px solid var(--corgi-line-strong);
+  border-radius: 999px;
+  background: var(--corgi-surface);
+  font-family: var(--font-dot), var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  [data-state="current"] > & {
+    border-color: var(--on-brand);
+    background: var(--on-brand);
+    color: #fff;
+  }
+  [data-state="done"] > & {
+    border-color: var(--corgi-orange);
+    background: var(--corgi-orange);
+    color: var(--on-brand);
+  }
+}
+/* Divider between the step list and the panel, part of the rails. */
+@utility rail-divider {
+  @media (min-width: 1024px) {
+    padding-left: 48px;
+    background: linear-gradient(var(--corgi-line), var(--corgi-line)) left / 1px 100% no-repeat;
+  }
+}
+
+@utility progress-seg {
+  height: 4px;
+  flex: 1;
+  border-radius: 999px;
+  background: var(--corgi-line);
+  &[data-done] { background: var(--corgi-orange); }
+}
+
+/* ── Rails ────────────────────────────────────────────────────────────────────
+   Corgi's blueprint grid: vertical hairlines on the content edges, horizontal
+   ones running the full width of the window. */
+
+@utility rails {
+  position: relative;
+  width: min(var(--frame), calc(100vw - var(--gutter) * 2));
+  margin-inline: auto;
+  background:
+    linear-gradient(var(--corgi-line), var(--corgi-line)) left / 1px 100% no-repeat,
+    linear-gradient(var(--corgi-line), var(--corgi-line)) right / 1px 100% no-repeat;
+}
+@utility rule-top {
+  position: relative;
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 100vw;
+    height: 1px;
+    translate: -50% 0;
+    background: var(--corgi-line);
+    pointer-events: none;
+  }
+}
+@utility rule-bottom {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: 100vw;
+    height: 1px;
+    translate: -50% 0;
+    background: var(--corgi-line);
+    pointer-events: none;
+  }
+}
+
+/* ── Mist ─────────────────────────────────────────────────────────────────────
+   A CSS cloud bank behind the top of the page, fading into the canvas the way
+   Corgi's sky photo does (transparent 72% → canvas 95%). Drawn with gradients,
+   not their image. */
+
+@utility mist {
+  display: none;
+  position: absolute;
+  inset: 0 0 auto;
+  height: 560px;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  background:
+    linear-gradient(to bottom, rgb(246 246 246 / 0) 55%, var(--corgi-canvas) 95%),
+    linear-gradient(to bottom, #dfe5ea 0%, #eef0f1 45%, var(--corgi-canvas) 100%);
+  &::before, &::after {
+    content: "";
+    position: absolute;
+    inset: -20% -10% 10%;
+    filter: blur(28px);
+    background:
+      radial-gradient(38% 22% at 18% 34%, rgb(255 255 255 / 0.95), transparent 70%),
+      radial-gradient(30% 18% at 40% 22%, rgb(255 255 255 / 0.8), transparent 70%),
+      radial-gradient(34% 20% at 78% 30%, rgb(255 255 255 / 0.95), transparent 70%),
+      radial-gradient(26% 16% at 62% 52%, rgb(255 255 255 / 0.85), transparent 70%),
+      radial-gradient(40% 18% at 8% 62%, rgb(255 255 255 / 0.7), transparent 70%),
+      radial-gradient(36% 16% at 94% 60%, rgb(255 255 255 / 0.75), transparent 70%);
+  }
+  &::after {
+    filter: blur(10px);
+    opacity: 0.6;
+    background:
+      radial-gradient(14% 8% at 24% 30%, #fff, transparent 70%),
+      radial-gradient(12% 7% at 72% 26%, #fff, transparent 70%),
+      radial-gradient(18% 6% at 52% 46%, rgb(214 222 228 / 0.9), transparent 70%),
+      radial-gradient(16% 6% at 86% 44%, rgb(214 222 228 / 0.8), transparent 70%);
+    animation: mist-drift 40s ease-in-out infinite alternate;
+  }
+}
+
+/* Meadow illustration: anchored to the bottom of the viewport on every
+   screen size, full width and never cropped, sitting behind the content. */
+@utility meadow {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: -1;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 8 / 1;               /* matches the 2000×250 panorama */
+  background: url(/art/meadow.webp) bottom center / 100% 100% no-repeat;
+  transform: scaleX(-1);             /* mirrored */
+  pointer-events: none;
+  user-select: none;
+}
+
+
+/* ── Halftone ─────────────────────────────────────────────────────────────────
+   Corgi's stippled illustrations, done in CSS. Any source (an image url or a
+   gradient in --halftone-src) is turned grey, multiplied with a dot screen and
+   thresholded with contrast(), so darker areas grow bigger dots. The result is
+   inked in --halftone-ink and multiplied onto whatever is behind it. */
+
+@utility halftone {
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+  isolation: isolate;
+  overflow: hidden;
+  mix-blend-mode: multiply;
+  /* Ink: screen turns black dots into the ink colour and leaves white white. */
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--halftone-ink);
+    mix-blend-mode: screen;
+    pointer-events: none;
+  }
+}
+@utility halftone-render {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  filter: contrast(24) grayscale(1);
+  /* the source picture */
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--halftone-src);
+    background-size: cover;
+    background-position: center;
+    animation: var(--halftone-motion, none);
+  }
+  /* the dot screen, rotated 45° like print */
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -50%;
+    background: radial-gradient(closest-side, #000 0%, #fff 100%) 0 0 / var(--halftone-cell) var(--halftone-cell);
+    mix-blend-mode: multiply;
+    rotate: 45deg;
+  }
+}
+/* A lit sphere: the default subject when there is no picture. */
+@utility halftone-sphere {
+  border-radius: 50%;
+  --halftone-src: radial-gradient(circle at 34% 30%, #fff 0%, #fff 12%, #c4c4c4 40%, #8a8a8a 70%, #5a5a5a 84%, #fff 85%);
+}
+@utility halftone-spin { --halftone-motion: halftone-orbit 2.4s ease-in-out infinite alternate; }
+
+/* ── Motion ───────────────────────────────────────────────────────────────── */
+
+@utility rise {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(var(--i, 0) * 40ms);
+  }
+}
+
+@keyframes rise { from { opacity: 0; transform: translateY(12px); filter: blur(3px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes highlight-float { from { transform: translate(-6%, 4%) scale(1); } to { transform: translate(6%, -6%) scale(1.12); } }
+@keyframes mist-drift { from { transform: translateX(-2%); } to { transform: translateX(2%); } }
+@keyframes halftone-orbit { from { transform: translate(-8%, 4%) scale(1.04); } to { transform: translate(8%, -4%) scale(1.04); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
