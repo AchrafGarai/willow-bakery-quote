@@ -61,7 +61,7 @@ export function QuoteView(props: {
       {busy ? (
         <BusyPanel title="Updating your quote" stages={["Saving your corrected answer", "Re-rating your cover", "Comparing with your last price"]} />
       ) : (
-        <PriceCard label={stale ? "Your last price" : "Your monthly price"}>
+        <PriceCard label={stale ? "Your last price" : "Your monthly price"} mark="£">
           <p className={cn("display mt-2 tabular-nums", stale && "text-faint")}>
             <span className={cn(stale && "line-through decoration-2")}>{gbp(quote.monthly)}</span>
             <span className="lede"> /month</span>
@@ -212,7 +212,7 @@ export function PayView({ quote, busy, error, onUseTestCard, children }: {
 export function DoneView({ quote, receipt, values }: { quote: Quote; receipt: Receipt; values: Values }) {
   return (
     <div className="space-y-8">
-      <PriceCard label="Policy reference">
+      <PriceCard label="Policy reference" mark="C">
         <p className="panel-title mt-2 font-mono">{fixtures.policyRef}</p>
         <p className="tag mt-3 gap-1.5">
           <BadgeCheck className="notice-icon-success size-3.5" aria-hidden="true" /> Active demo policy

@@ -82,9 +82,10 @@ export function BusyPanel({ title, stages }: { title: string; stages: string[] }
   );
 }
 
-export function PriceCard({ label, children }: { label: string; children: ReactNode }) {
+export function PriceCard({ label, mark, children }: { label: string; mark?: string; children: ReactNode }) {
   return (
     <div className="highlight px-6 py-7 sm:px-8">
+      {mark && <span className="price-mark" aria-hidden="true">{mark}</span>}
       <p className="eyebrow">{label}</p>
       {children}
     </div>
