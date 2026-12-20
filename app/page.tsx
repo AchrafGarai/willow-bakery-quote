@@ -5,7 +5,7 @@ import { useForm, type Control } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { defineStepper } from "@stepperize/react";
 import { z } from "zod";
-import { ArrowLeft, ArrowRight, BadgeCheck, CreditCard, FileCheck, ListChecks, LoaderCircle, ReceiptText, ShieldCheck, Store, Users, type LucideIcon } from "lucide-react";
+import { ArrowLeft, ArrowRight, BadgeCheck, ChevronDown, CreditCard, FileCheck, ListChecks, LoaderCircle, ReceiptText, ShieldCheck, Store, Users, type LucideIcon } from "lucide-react";
 
 /* One small white icon per step, sitting in the header glow. */
 const STEP_ICONS: Record<string, LucideIcon> = {
@@ -343,8 +343,11 @@ export default function Home() {
           </div>
         </main>
 
-        <details className="mx-auto mt-8 max-w-md text-center">
-          <summary className="link cursor-pointer list-none">Demo controls</summary>
+        <details className="group relative z-10 mx-auto mt-8 max-w-md text-center">
+          <summary className="demo-toggle">
+            Demo controls
+            <ChevronDown className="demo-caret" aria-hidden="true" />
+          </summary>
           <div className="card mt-4 space-y-5 p-5 text-left">
             <p className="small-print">For reviewers. These sit outside the customer journey.</p>
             <div className="flex flex-wrap gap-2">
